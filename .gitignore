@@ -1,0 +1,17 @@
+dist
+venv
+django_sasco.egg-info/
+django_sasco/__pycache__
+django_sasco/*.pyc
+
+db.sqlite3
+.DS_Store
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+
+# Elastic Beanstalk Files
+.elasticbeanstalk/*
+!.elasticbeanstalk/*.cfg.yml
+!.elasticbeanstalk/*.global.yml
