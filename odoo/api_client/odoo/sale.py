@@ -225,18 +225,25 @@ class Sale(OdooApiBase):
         if sale is None or len(sale) == 0:
             raise OdooApiException('No se encontro información asocidada a la ID -> %(sale_id)s' % {'sale_id': sale_id})
         sale = sale[0]
+
         # obtener el detalle del documento
         domains_sale_line = [['sale_id', '=', sale['id']]]
         sale['lines'] = self.search_read_sale_line(domains_sale_line, action_data_sale_line)
+
         # Agrega información del cliente
         if 'partner_id' in sale and sale['partner_id']:
             domains_sale_partner = [['id', '=', sale['partner_id'][0]]]
-            sale['partner'] = self.partner.search_read(domains_sale_partner)[0]
-            if 'parent_id' in sale['partner'] and sale['partner']['parent_id'] != False and sale['partner']['parent_id'] != None:
-                domains_sale_partner = [['id', '=', sale['partner']['parent_id'][0]]]
-                sale['partner'] = self.partner.search_read(domains_sale_partner)[0]
+            partner = self.partner.search_read(domains_sale_partner)
+            if len(partner) != 0:
+                sale['partner'] = partner[0]
+                if 'parent_id' in sale['partner'] and sale['partner']['parent_id'] != False and sale['partner']['parent_id'] != None:
+                    domains_sale_partner = [['id', '=', sale['partner']['parent_id'][0]]]
+                    sale['partner'] = self.partner.search_read(domains_sale_partner)[0]
+
         # obtener información de la empresa proveedora
         if 'company_id' in sale and sale['company_id']:
             domains_sale_company_provider = [['id', '=', sale['company_id'][0]]]
-            sale['company_provider'] = self.company.search_read(domains_sale_company_provider)[0]
+            company = self.company.search_read(domains_sale_company_provider)
+            if len(company) != 0:
+                sale['company'] = company[0]
         return sale

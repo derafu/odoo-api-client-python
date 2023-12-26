@@ -238,19 +238,22 @@ class Account(OdooApiBase):
         # Agregar información del cliente
         if 'partner_id' in account and account['partner_id']:
             partner_info = self.partner.search_read([['id', '=', account['partner_id'][0]]], {})[0]
-            account['partner'] = partner_info
-            if 'parent_id' in partner_info and partner_info['parent_id']:
-                parent_info = self.partner.search_read([['id', '=', partner_info['parent_id'][0]]], {})[0]
-                account['partner']['parent'] = parent_info
+            if len(partner_info) != 0:
+                account['partner'] = partner_info[0]
+                if 'parent_id' in partner_info and partner_info['parent_id']:
+                    parent_info = self.partner.search_read([['id', '=', partner_info['parent_id'][0]]], {})[0]
+                    account['partner']['parent'] = parent_info
 
         # Agregar información de la empresa proveedora
         if 'company_id' in account and account['company_id']:
-            company_info = self.company.search_read([['id', '=', account['company_id'][0]]], {})[0]
-            account['company_provider'] = company_info
+            company_info = self.company.search_read([['id', '=', account['company_id'][0]]], {})
+            if len(company_info) != 0:
+                account['company'] = company_info[0]
 
         # Agregar información del pago
         if 'payment_id' in account and account['payment_id']:
-            payment_info = self.payment.search_read([['id', '=', account['payment_id'][0]]], {})[0]
-            account['payment'] = payment_info
+            payment_info = self.payment.search_read([['id', '=', account['payment_id'][0]]], {})
+            if len(payment_info) != 0:
+                account['payment'] = payment_info[0]
 
         return account

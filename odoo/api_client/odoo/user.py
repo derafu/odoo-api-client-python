@@ -63,7 +63,7 @@ class User(OdooApiBase):
         """
         return self.api_client.client_execute_kw(self._model, 'read', domains, action_data)
 
-    def create(self, domains, action_data):
+    def create(self, domains):
         """
         Crea un nuevo registro en el modelo 'res.user'.
 
@@ -74,7 +74,7 @@ class User(OdooApiBase):
         Returns:
             int: ID del registro creado.
         """
-        return self.api_client.client_execute_kw(self._model, 'create', domains, action_data)
+        return self.api_client.client_execute_kw(self._model, 'create', domains)
 
     def write(self, domains, action_data):
         """

@@ -50,7 +50,7 @@ class ApiClientOdoo:
         except OdooApiException as e:
             raise OdooApiException(f'Error al obtener UID: {e}')
 
-    def client_execute_kw(self, model: str, action: str, domains: list, action_data: dict):
+    def client_execute_kw(self, model: str, action: str, domains: list, action_data = {}):
         """
         Ejecuta acciones en la API de Odoo.
 
@@ -58,7 +58,7 @@ class ApiClientOdoo:
             model (str): Modelo de Odoo sobre el cual se ejecutará la acción.
             action (str): Acción a realizar (ej: 'search_read', 'create').
             domains (list): Parámetros para filtrar las consultas.
-            action_data (dict, opcional): Datos para acciones como crear o actualizar.
+            action_data (dict, opcional): Datos para acciones como actualizar.
 
         Returns:
             list: Resultado de la acción ejecutada en la API de Odoo.
@@ -67,7 +67,7 @@ class ApiClientOdoo:
             OdooApiException: Si ocurre un error al realizar la acción en la API.
             ValueError: Si los argumentos no son del tipo esperado.
         """
-        if not isinstance(model, str) or not isinstance(action, str) or not isinstance(domains, list):
+        if not isinstance(model, str) or not isinstance(action, str) or not (isinstance(domains, list) or isinstance(domains, dict)):
             raise OdooApiException("Los argumentos 'model', 'action' y 'domains' deben ser de tipo str, str y list respectivamente.")
         if action_data is not None and not isinstance(action_data, dict):
             raise OdooApiException("El argumento 'action_data' debe ser un diccionario.")

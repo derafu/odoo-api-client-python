@@ -63,18 +63,17 @@ class Partner(OdooApiBase):
         """
         return self.api_client.client_execute_kw(self._model, 'read', domains, action_data)
 
-    def create(self, domains, action_data):
+    def create(self, domains):
         """
         Crea un nuevo registro en el modelo 'res.partner'.
 
         Args:
             domains (list): No se utiliza en este método, pero se mantiene por consistencia.
-            action_data (dict): Datos para inicializar el registro.
 
         Returns:
             int: ID del registro creado.
         """
-        return self.api_client.client_execute_kw(self._model, 'create', domains, action_data)
+        return self.api_client.client_execute_kw(self._model, 'create', domains)
 
     def write(self, domains, action_data):
         """
