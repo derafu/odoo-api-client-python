@@ -79,8 +79,7 @@ class HelpdeskTicket(OdooApiBase):
         Crea un nuevo registro en el modelo 'helpdesk.ticket'.
 
         Args:
-            domains (list): No se utiliza en este método, pero se mantiene por consistencia.
-
+            domains (dict): Diccionario con los datos del ticket a crear.
         Returns:
             int: ID del registro creado.
         """
@@ -141,6 +140,14 @@ class HelpdeskTicket(OdooApiBase):
         partner = self.partner.search_read(domains_ticket_partner)
         if partner:
             data['partner_id'] = partner[0]['id']
+        else:
+            partner = {
+                'name': partner_name,
+                'type': 'contact',
+                'company_type': 'person',
+                'email': partner_email,
+            }
+            data['partner_id'] = self.partner.create(partner)
 
         # Crear ticket
         ticket_id = self.create(data)
