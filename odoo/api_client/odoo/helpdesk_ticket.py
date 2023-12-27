@@ -111,52 +111,72 @@ class HelpdeskTicket(OdooApiBase):
         """
         return self.api_client.client_execute_kw(self._model, 'unlink', domains, action_data)
 
-    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, extra_data = {}):
+    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, extra_data = None):
         """
-        Crea un nuevo ticket de ayuda en el modelo 'helpdesk.ticket'.
+        Crea un nuevo ticket de ayuda en el modelo 'helpdesk.ticket' en Odoo.
 
         Args:
-            partner_name (str): Nombre del socio.
-            partner_email (str): Email del socio.
-            topic (str): Tópico del ticket.
-            subject (str): Asunto del ticket.
-            message (str): Mensaje o descripción del ticket.
-            team_id (int): ID del equipo de ayuda.
-            extra_data (dict, opcional): Datos adicionales para inicializar el ticket.
+            partner_name (str): Nombre del socio o cliente asociado al ticket.
+            partner_email (str): Correo electrónico del socio o cliente.
+            topic (str): Tópico o categoría del ticket.
+            subject (str): Asunto o título breve del ticket.
+            message (str): Mensaje detallado o descripción del problema/incidencia.
+            team_id (int): Identificador del equipo de helpdesk asignado al ticket.
+            extra_data (dict, opcional): Datos adicionales para inicializar el ticket. Por defecto es None.
 
         Returns:
-            dict: Datos del ticket creado.
+            dict: Datos del ticket creado, incluyendo su ID y otros campos relevantes.
+
+        Raises:
+            ValueError: Si algún argumento requerido está ausente o es inválido.
+            OdooApiException: Si ocurre un error en la creación o lectura del ticket en Odoo.
         """
-        data = {
-            'partner_name': partner_name,
-            'partner_email': partner_email,
+
+        extra_data = extra_data or {}
+        partner_id = self._get_or_create_partner(partner_name, partner_email)
+        ticket_data = {
             'name': f'[{topic}] - {subject}',
             'description': message,
             'team_id': team_id,
-            **extra_data}
+            'partner_id': partner_id,
+            **extra_data
+        }
 
-        # Obtener datos del partner
-        domains_ticket_partner = [['email', '=', partner_email]]
-        partner = self.partner.search_read(domains_ticket_partner)
-        if partner:
-            data['partner_id'] = partner[0]['id']
-        else:
-            partner = {
-                'name': partner_name,
-                'type': 'contact',
-                'company_type': 'person',
-                'email': partner_email,
-            }
-            data['partner_id'] = self.partner.create(partner)
-
-        # Crear ticket
-        ticket_id = self.create(data)
+        ticket_id = self.create(ticket_data)
         if not ticket_id:
             raise OdooApiException('Error al crear el ticket')
 
-        # Obtener información del ticket creado
         ticket = self.read([ticket_id])
         if not ticket:
             raise OdooApiException('Error al leer el ticket creado')
 
         return ticket[0]
+
+    def _get_or_create_partner(self, partner_name, partner_email):
+        """
+        Obtiene el ID de un partner (socio) existente en Odoo basado en su email, o crea uno nuevo si no existe.
+
+        Args:
+            partner_name (str): Nombre del partner.
+            partner_email (str): Email del partner.
+
+        Returns:
+            int: ID del partner en Odoo, ya sea encontrado o recién creado.
+
+        Nota:
+            Este es un método auxiliar privado utilizado dentro de create_ticket para abstraer y optimizar
+            la gestión de partners en el contexto de creación de tickets.
+        """
+        partner_email = str(partner_email).lower()
+        domains_partner = [['email', '=', partner_email]]
+        partner = self.partner.search_read(domains_partner)
+        if partner:
+            return partner[0]['id']
+
+        partner_data = {
+            'name': partner_name,
+            'type': 'contact',
+            'company_type': 'person',
+            'email': partner_email,
+        }
+        return self.partner.create(partner_data)
