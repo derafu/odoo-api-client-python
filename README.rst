@@ -1,12 +1,8 @@
-Cliente Odoo para Python
-=====================
+Odoo API Client Python
+======================
 
-.. image:: https://badge.fury.io/py/sasco_utils.svg
-    :target: https://pypi.python.org/pypi/sasco_utils
-
-Cliente para realizar la integración con los servicios web de Odoo desde Python.
+Cliente de API para realizar la integración con los servicios web de Odoo desde Python.
 
 .. code:: shell
 
-    $ pip install odoo.api-client
-
+    $ pip install git+ssh://git@github.com/sascocl/odoo-api-client-python.git#egg=odoo_api_client

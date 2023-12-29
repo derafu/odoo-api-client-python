@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 
 """
-Odoo Sasco: Cliente en Python
-Copyright (C) SASCO SpA (https://sasco.cl)
+Odoo: Cliente de API en Python
+Copyright (C) SASCO SpA (https://www.sasco.cl)
 """
 
 # Always prefer setuptools over distutils
@@ -19,23 +19,23 @@ with open(path.join(here, 'README.rst'), encoding='utf-8') as f:
 
 setup(
 
-    name='odoo.api-client',
+    name='odoo_api_client',
 
     # Versions should comply with PEP440
-    version='1.0.0',
+    version='1.1.0',
 
-    description='Cliente para realizar la integración con los servicios web de Odoo desde Python',
+    description='Cliente para realizar la integración con los servicios web de Odoo desde Python.',
     long_description="\n"+long_description,
 
     # The project's main homepage.
     url='https://github.com/sascocl/odoo-api-client-python',
 
     # Author details
-    author='Esteban De La Fuente Rubio, DeLaF',
-    author_email='esteban@sasco.cl',
+    author='Nicolás Contreras Becerra (SASCO SpA)',
+    author_email='nicolas@sasco.cl',
 
     # Choose your license
-    license='LGPL',
+    license='Custom License',
 
     # See https://pypi.python.org/pypi?%3Aaction=list_classifiers
     classifiers=[
@@ -51,7 +51,7 @@ setup(
         'Topic :: Software Development :: Build Tools',
 
         # Pick your license as you wish (should match "license" above)
-        'License :: OSI Approved :: GNU Lesser General Public License v3 or later (LGPLv3+)',
+        'License :: Other/Proprietary License',
 
         # Specify the Python versions you support here. In particular, ensure
         # that you indicate whether you support Python 2, Python 3 or both.
@@ -59,7 +59,7 @@ setup(
     ],
 
     # What does your project relate to?
-    keywords='Integraciones Odoo',
+    keywords='Integración con Odoo.',
 
     # You can just specify the packages manually here if your project is
     # simple. Or you can use find_packages().
