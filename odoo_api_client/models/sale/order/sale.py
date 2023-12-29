@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 
-from ..base import OdooApiBase
-from .partner import Partner
-from .company import Company
+from ....base import OdooApiBase
+from ...res.partner import Partner
+from ...res.company import Company
 
-from ..exceptions import OdooApiException
+from ....exceptions import OdooApiException
 
 class Sale(OdooApiBase):
     """
@@ -227,7 +227,7 @@ class Sale(OdooApiBase):
         sale = sale[0]
 
         # obtener el detalle del documento
-        domains_sale_line = [['sale_id', '=', sale['id']]]
+        domains_sale_line = [['order_id', '=', sale['id']]]
         sale['lines'] = self.search_read_sale_line(domains_sale_line, action_data_sale_line)
 
         # Agrega información del cliente

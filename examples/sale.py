@@ -9,7 +9,7 @@ import sys
 app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, app_dir)
 
-from odoo_api_client.odoo.sale import Sale
+from odoo_api_client.models.sale.order.sale import Sale
 from odoo_api_client.exceptions import OdooApiException
 
 

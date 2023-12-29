@@ -1,19 +1,19 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 
-from ..base import OdooApiBase
+from ...base import OdooApiBase
 
-class User(OdooApiBase):
+class Partner(OdooApiBase):
     """
-    Clase para manejar las operaciones de usuarios (users) en la API de Odoo.
-    Hereda de OdooApiBase y utiliza métodos específicos para trabajar con el modelo 'res.user'.
+    Clase para manejar las operaciones de socios (partners) en la API de Odoo.
+    Hereda de OdooApiBase y utiliza métodos específicos para trabajar con el modelo 'res.partner'.
     """
 
-    _model = 'res.user'
+    _model = 'res.partner'
 
     def search(self, domains, action_data = {}):
         """
-        Busca registros en el modelo 'res.user' basado en un filtro de dominio.
+        Busca registros en el modelo 'res.partner' basado en un filtro de dominio.
 
         Args:
             domains (list): Lista de criterios de filtro.
@@ -26,7 +26,7 @@ class User(OdooApiBase):
 
     def search_read(self, domains, action_data = {}):
         """
-        Realiza una búsqueda seguida de una lectura en el modelo 'res.user'.
+        Realiza una búsqueda seguida de una lectura en el modelo 'res.partner'.
 
         Args:
             domains (list): Lista de criterios de filtro.
@@ -52,7 +52,7 @@ class User(OdooApiBase):
 
     def read(self, domains, action_data = {}):
         """
-        Obtiene los datos de registros específicos por ID en el modelo 'res.user'.
+        Obtiene los datos de registros específicos por ID.
 
         Args:
             domains (list): Lista de IDs de los registros.
@@ -65,11 +65,10 @@ class User(OdooApiBase):
 
     def create(self, domains):
         """
-        Crea un nuevo registro en el modelo 'res.user'.
+        Crea un nuevo registro en el modelo 'res.partner'.
 
         Args:
             domains (list): No se utiliza en este método, pero se mantiene por consistencia.
-            action_data (dict): Datos para inicializar el registro.
 
         Returns:
             int: ID del registro creado.
@@ -78,7 +77,7 @@ class User(OdooApiBase):
 
     def write(self, domains, action_data):
         """
-        Actualiza uno o más registros en el modelo 'res.user'.
+        Actualiza uno o más registros en el modelo 'res.partner'.
 
         Args:
             domains (list): IDs de los registros a actualizar.
@@ -91,7 +90,7 @@ class User(OdooApiBase):
 
     def unlink(self, domains, action_data = {}):
         """
-        Elimina registros en el modelo 'res.user'.
+        Elimina registros en el modelo 'res.partner'.
 
         Args:
             domains (list): IDs de los registros a eliminar.

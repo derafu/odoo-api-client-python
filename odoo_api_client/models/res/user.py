@@ -1,19 +1,19 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 
-from ..base import OdooApiBase
+from ...base import OdooApiBase
 
-class Payment(OdooApiBase):
+class User(OdooApiBase):
     """
-    Clase para manejar las operaciones de pagos (Payment) en la API de Odoo.
-    Hereda de OdooApiBase y utiliza métodos específicos para trabajar con el modelo 'account.payment'.
+    Clase para manejar las operaciones de usuarios (users) en la API de Odoo.
+    Hereda de OdooApiBase y utiliza métodos específicos para trabajar con el modelo 'res.user'.
     """
 
-    _model = 'account.payment'
+    _model = 'res.user'
 
     def search(self, domains, action_data = {}):
         """
-        Busca registros en el modelo 'account.payment' basado en un filtro de dominio.
+        Busca registros en el modelo 'res.user' basado en un filtro de dominio.
 
         Args:
             domains (list): Lista de criterios de filtro.
@@ -26,7 +26,7 @@ class Payment(OdooApiBase):
 
     def search_read(self, domains, action_data = {}):
         """
-        Realiza una búsqueda seguida de una lectura en el modelo 'account.payment'.
+        Realiza una búsqueda seguida de una lectura en el modelo 'res.user'.
 
         Args:
             domains (list): Lista de criterios de filtro.
@@ -52,7 +52,7 @@ class Payment(OdooApiBase):
 
     def read(self, domains, action_data = {}):
         """
-        Obtiene los datos de registros específicos por ID.
+        Obtiene los datos de registros específicos por ID en el modelo 'res.user'.
 
         Args:
             domains (list): Lista de IDs de los registros.
@@ -65,10 +65,11 @@ class Payment(OdooApiBase):
 
     def create(self, domains):
         """
-        Crea un nuevo registro en el modelo 'account.payment'.
+        Crea un nuevo registro en el modelo 'res.user'.
 
         Args:
             domains (list): No se utiliza en este método, pero se mantiene por consistencia.
+            action_data (dict): Datos para inicializar el registro.
 
         Returns:
             int: ID del registro creado.
@@ -77,7 +78,7 @@ class Payment(OdooApiBase):
 
     def write(self, domains, action_data):
         """
-        Actualiza uno o más registros en el modelo 'account.payment'.
+        Actualiza uno o más registros en el modelo 'res.user'.
 
         Args:
             domains (list): IDs de los registros a actualizar.
@@ -90,7 +91,7 @@ class Payment(OdooApiBase):
 
     def unlink(self, domains, action_data = {}):
         """
-        Elimina registros en el modelo 'account.payment'.
+        Elimina registros en el modelo 'res.user'.
 
         Args:
             domains (list): IDs de los registros a eliminar.

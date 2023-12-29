@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 
-from ..exceptions import OdooApiException
-from ..base import OdooApiBase
+from ...exceptions import OdooApiException
+from ...base import OdooApiBase
 
 from .helpdesk_team import HelpdeskTeam
-from .partner import Partner
+from ..res.partner import Partner
 
 class HelpdeskTicket(OdooApiBase):
     """

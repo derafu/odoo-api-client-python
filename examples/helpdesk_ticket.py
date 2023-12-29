@@ -9,7 +9,7 @@ import sys
 app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, app_dir)
 
-from odoo_api_client.odoo.helpdesk_ticket import HelpdeskTicket
+from odoo_api_client.models.helpdesk.helpdesk_ticket import HelpdeskTicket
 from odoo_api_client.exceptions import OdooApiException
 
 
