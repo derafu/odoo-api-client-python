@@ -17,13 +17,12 @@ class HelpdeskTicket(OdooApiBase):
     Hereda de OdooApiBase y utiliza métodos específicos para trabajar con el modelo 'helpdesk.ticket'.
     """
 
-    _model = 'helpdesk.ticket'
-
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
         Inicializa la clase HelpdeskTicket, creando instancias de ResPartner.
         """
         super().__init__(api_host, api_database, api_user, api_password)
+        self._model = 'helpdesk.ticket'
         self.res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
         self.helpdesk_team = HelpdeskTeam(self.api_host, self.api_database, self.api_user, self.api_password)
         self.mail_alias = MailAlias(self.api_host, self.api_database, self.api_user, self.api_password)

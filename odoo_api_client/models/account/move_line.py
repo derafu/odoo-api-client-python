@@ -10,10 +10,9 @@ class AccountMoveLine(OdooApiBase):
     Permite manejar facturas así como interactuar con modelos relacionados como socios y compañías.
     """
 
-    _model = 'account.move.line'
-
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
         Inicializa la clase Account
         """
         super().__init__(api_host, api_database, api_user, api_password)
+        self._model = 'account.move.line'

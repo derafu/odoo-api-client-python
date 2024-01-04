@@ -11,7 +11,6 @@ class SaleOrderLine(OdooApiBase):
 
     """
 
-    _model = 'sale.order.line'
-
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         super().__init__(api_host, api_database, api_user, api_password)
+        self._model = 'sale.order.line'

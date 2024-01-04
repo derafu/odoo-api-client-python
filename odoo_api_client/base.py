@@ -13,6 +13,8 @@ class OdooApiBase:
         api_client (ApiClientOdoo): Cliente de la API de Odoo.
     """
 
+    _model = None
+
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
         Inicializa el gestor de servicios de Odoo creando una instancia de ApiClientOdoo.
