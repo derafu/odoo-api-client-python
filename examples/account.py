@@ -9,7 +9,7 @@ import sys
 app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, app_dir)
 
-from odoo_api_client.models.account.move.account import Account
+from odoo_api_client.models.account.move import AccountMove
 from odoo_api_client.exceptions import OdooApiException
 
 
@@ -24,7 +24,7 @@ def main(account_id, account_status):
     api_password = os.getenv('ODOO_API_PASSWORD')
 
     # Crear una instancia de la clase Account
-    account_instance = Account(api_host, api_database, api_user, api_password)
+    account_instance = AccountMove(api_host, api_database, api_user, api_password)
 
     # Caso 1: Obtener los detalles de una factura por su ID
     try:

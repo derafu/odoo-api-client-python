@@ -1,14 +1,14 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 
-from ....base import OdooApiBase
-from ...res.partner import Partner
-from ...res.company import Company
-from ..payment.payment import Payment
+from ...base import OdooApiBase
+from ..res.partner import Partner
+from ..res.company import Company
+from .payment import Payment
 
-from ....exceptions import OdooApiException
+from ...exceptions import OdooApiException
 
-class Account(OdooApiBase):
+class AccountMove(OdooApiBase):
     """
     Clase para gestionar las operaciones de facturación en la API de Odoo.
     Permite manejar facturas así como interactuar con modelos relacionados como socios y compañías.
