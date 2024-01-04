@@ -28,7 +28,7 @@ def main(account_id, account_status):
 
     # Caso 1: Obtener los detalles de una factura por su ID
     try:
-        account_details = account_instance.get_account(account_id)
+        account_details = account_instance.get_account_move(account_id)
         print("Detalles de la Factura (ID: {id}):".format(id=account_id))
         print(account_details)
     except OdooApiException as e:
@@ -37,7 +37,7 @@ def main(account_id, account_status):
 
     # Caso 2: Obtener cantidad de facturas
     try:
-        account_count = account_instance.search_count_account([['state', '=', account_status]])
+        account_count = account_instance.search_count([['state', '=', account_status]])
         print("Cantidad de facturas con estado {status}:".format(status=account_status))
         print(account_count)
     except OdooApiException as e:

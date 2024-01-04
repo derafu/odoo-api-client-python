@@ -1,13 +1,16 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 
-from ...exceptions import OdooApiException
 from ...base import OdooApiBase
 
-from ..res.partner import Partner
 from .helpdesk_team import HelpdeskTeam
+from ..res.partner import ResPartner
 from ..mail.alias import MailAlias
 from ..ir.attachment import IrAttachment
+
+from ...exceptions import OdooApiException
+
+
 class HelpdeskTicket(OdooApiBase):
     """
     Clase para manejar las operaciones de tickets de ayuda (HelpdeskTicket) en la API de Odoo.
@@ -18,102 +21,13 @@ class HelpdeskTicket(OdooApiBase):
 
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
-        Inicializa la clase HelpdeskTicket, creando instancias de Partner.
+        Inicializa la clase HelpdeskTicket, creando instancias de ResPartner.
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self.partner = Partner(self.api_host, self.api_database, self.api_user, self.api_password)
+        self.res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
         self.helpdesk_team = HelpdeskTeam(self.api_host, self.api_database, self.api_user, self.api_password)
         self.mail_alias = MailAlias(self.api_host, self.api_database, self.api_user, self.api_password)
         self.ir_attachment = IrAttachment(self.api_host, self.api_database, self.api_user, self.api_password)
-
-    def search(self, domains, action_data = {}):
-        """
-        Busca registros en el modelo 'helpdesk.ticket' basado en un filtro de dominio.
-
-        Args:
-            domains (list): Lista de criterios de filtro.
-            action_data (dict): Datos adicionales para la acción.
-
-        Returns:
-            list: Identificadores de base de datos de registros que coinciden con el filtro.
-        """
-        return self.api_client.client_execute_kw(self._model, 'search', domains, action_data)
-
-    def search_read(self, domains, action_data = {}):
-        """
-        Realiza una búsqueda seguida de una lectura en el modelo 'helpdesk.ticket'.
-
-        Args:
-            domains (list): Lista de criterios de filtro.
-            action_data (dict): Campos específicos para recuperar.
-
-        Returns:
-            list: Datos de los registros que coinciden con el filtro.
-        """
-        return self.api_client.client_execute_kw(self._model, 'search_read', domains, action_data)
-
-    def search_count(self, domains, action_data = {}):
-        """
-        Cuenta el número de registros que coinciden con el filtro de búsqueda.
-
-        Args:
-            domains (list): Lista de criterios de filtro.
-            action_data (dict): Datos adicionales para la acción.
-
-        Returns:
-            int: Número de registros que coinciden con el filtro.
-        """
-        return self.api_client.client_execute_kw(self._model, 'search_count', domains, action_data)
-
-    def read(self, domains, action_data = {}):
-        """
-        Obtiene los datos de registros específicos por ID.
-
-        Args:
-            domains (list): Lista de IDs de los registros.
-            action_data (dict): Campos específicos para recuperar.
-
-        Returns:
-            list: Datos de los registros especificados.
-        """
-        return self.api_client.client_execute_kw(self._model, 'read', domains, action_data)
-
-    def create(self, domains):
-        """
-        Crea un nuevo registro en el modelo 'helpdesk.ticket'.
-
-        Args:
-            domains (dict): Diccionario con los datos del ticket a crear.
-        Returns:
-            int: ID del registro creado.
-        """
-        return self.api_client.client_execute_kw(self._model, 'create', domains)
-
-    def write(self, domains, action_data):
-        """
-        Actualiza uno o más registros en el modelo 'helpdesk.ticket'.
-
-        Args:
-            domains (list): IDs de los registros a actualizar.
-            action_data (dict): Campos y valores a actualizar.
-
-        Returns:
-            bool: Verdadero si la operación fue exitosa.
-        """
-        return self.api_client.client_execute_kw(self._model, 'write', domains, action_data)
-
-    def unlink(self, domains, action_data = {}):
-        """
-        Elimina registros en el modelo 'helpdesk.ticket'.
-
-        Args:
-            domains (list): IDs de los registros a eliminar.
-            action_data (dict): Datos adicionales para la acción.
-
-        Returns:
-            bool: Verdadero si la operación fue exitosa.
-        """
-        return self.api_client.client_execute_kw(self._model, 'unlink', domains, action_data)
 
     def create_ticket(self, partner_name, partner_email, topic, subject, message, team_email, attachments = [], extra_data = None):
         """
@@ -198,7 +112,7 @@ class HelpdeskTicket(OdooApiBase):
         partner_email = str(partner_email).lower()
         # obtener información del partner
         domains_partner = [['email', '=', partner_email]]
-        partner = self.partner.search(domains_partner)
+        partner = self.res_partner.search(domains_partner)
         if partner:
             return partner[0]
         # si no existe se crea el parnet
@@ -208,4 +122,4 @@ class HelpdeskTicket(OdooApiBase):
             'company_type': 'person',
             'email': partner_email,
         }
-        return self.partner.create(partner_data)
+        return self.res_partner.create(partner_data)

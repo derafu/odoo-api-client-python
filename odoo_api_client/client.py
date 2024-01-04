@@ -2,7 +2,9 @@
 # -*- coding: utf-8 -*-
 
 import xmlrpc.client
+
 from .exceptions import OdooApiException
+
 
 class ApiClientOdoo:
     """

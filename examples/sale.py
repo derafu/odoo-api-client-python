@@ -28,7 +28,7 @@ def main(sale_id, sale_status):
 
     # Caso 1: Obtener los detalles de una venta
     try:
-        sale_details = sale_instance.get_sale(sale_id)
+        sale_details = sale_instance.get_sale_order(sale_id)
         print("Detalles de la Venta (ID: {id}):".format(id=sale_id))
         print(sale_details)
     except OdooApiException as e:
@@ -37,7 +37,7 @@ def main(sale_id, sale_status):
 
     # Caso 2: Obtener cantidad de ventas
     try:
-        sale_count = sale_instance.search_count_sale([['state', '=', sale_status]])
+        sale_count = sale_instance.search_count([['state', '=', sale_status]])
         print("Cantidad de ventas con estado {status}:".format(status=sale_status))
         print(sale_count)
     except OdooApiException as e:
