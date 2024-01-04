@@ -9,13 +9,13 @@ import sys
 app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, app_dir)
 
-from odoo_api_client.models.sale.order.sale import Sale
+from odoo_api_client.models.sale.order import SaleOrder
 from odoo_api_client.exceptions import OdooApiException
 
 
 def main(sale_id, sale_status):
     """
-    Función principal para ejecutar operaciones de la clase Sale.
+    Función principal para ejecutar operaciones de la clase SaleOrder.
     """
     # Configuración de las credenciales de la API de Odoo
     api_host = os.getenv('ODOO_API_HOST')
@@ -23,8 +23,8 @@ def main(sale_id, sale_status):
     api_user = os.getenv('ODOO_API_USER')
     api_password = os.getenv('ODOO_API_PASSWORD')
 
-    # Crear una instancia de la clase Sale
-    sale_instance = Sale(api_host, api_database, api_user, api_password)
+    # Crear una instancia de la clase SalSaleOrdere
+    sale_instance = SaleOrder(api_host, api_database, api_user, api_password)
 
     # Caso 1: Obtener los detalles de una venta
     try:

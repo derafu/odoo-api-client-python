@@ -1,13 +1,13 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 
-from ....base import OdooApiBase
-from ...res.partner import Partner
-from ...res.company import Company
+from ...base import OdooApiBase
+from ..res.partner import Partner
+from ..res.company import Company
 
-from ....exceptions import OdooApiException
+from ...exceptions import OdooApiException
 
-class Sale(OdooApiBase):
+class SaleOrder(OdooApiBase):
     """
     Clase para gestionar las operaciones de ventas en la API de Odoo.
     Permite manejar órdenes de venta y líneas de órdenes, así como interactuar con modelos relacionados.
@@ -22,7 +22,7 @@ class Sale(OdooApiBase):
 
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
-        Inicializa la clase Sale, creando instancias de Partner y Company.
+        Inicializa la clase SaleOrder, creando instancias de Partner y Company.
         """
         super().__init__(api_host, api_database, api_user, api_password)
         self.partner = Partner(self.api_host, self.api_database, self.api_user, self.api_password)
