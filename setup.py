@@ -22,7 +22,7 @@ setup(
     name='odoo_api_client',
 
     # Versions should comply with PEP440
-    version='1.3.1',
+    version='1.3.2',
 
     description='Cliente para realizar la integración con los servicios web de Odoo desde Python.',
     long_description="\n"+long_description,

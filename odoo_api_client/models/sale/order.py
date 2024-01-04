@@ -77,7 +77,7 @@ class SaleOrder(OdooApiBase):
         # obtener información de la empresa proveedora
         if 'company_id' in sale and sale['company_id']:
             domains_company_provider = [['id', '=', sale['company_id'][0]]]
-            company = self.res_company.search_read(domains_company_provider)
+            company = self.res_company.search_read(domains_company_provider, action_data_company)
             if company:
                 sale['company'] = company[0]
         return sale
