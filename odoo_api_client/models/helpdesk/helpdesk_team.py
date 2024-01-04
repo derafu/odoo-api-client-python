@@ -5,7 +5,6 @@ from ...base import OdooApiBase
 
 class HelpdeskTeam(OdooApiBase):
     """
-    Clase para manejar las operaciones de pagos (Payment) en la API de Odoo.
     Hereda de OdooApiBase y utiliza métodos específicos para trabajar con el modelo 'helpdesk.team'.
     """
 

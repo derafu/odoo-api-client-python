@@ -4,6 +4,7 @@
 
 import os
 import sys
+import base64
 
 # Configuración del path para importar correctamente las clases
 app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +14,7 @@ from odoo_api_client.models.helpdesk.helpdesk_ticket import HelpdeskTicket
 from odoo_api_client.exceptions import OdooApiException
 
 
-def main(team_id, tag_id):
+def main(team_email, tag_id):
     """
     Función principal para ejecutar operaciones de la clase HelpdeskTicket.
     """
@@ -30,18 +31,25 @@ def main(team_id, tag_id):
     partner_name = 'Nicolás'
     partner_email = 'test@test.cl'
     topic = 'Soporte con la plataforma'
-    subject = 'Error en el Test'
+    subject = 'Error en el archivo'
     message = 'Hay un error en el API Client'
-    team_id = team_id
+    team_email = team_email
     extra_data = {
         'tag_ids': [tag_id]
     }
-
+    contenido_archivo = 'Este es un ejemplo de texto para el archivo adjunto.'
+    contenido_archivo_codificado = base64.b64encode(contenido_archivo.encode())
+    attachments = [
+        {
+            'file_name': 'archivo_test.txt',
+            'file_content': contenido_archivo_codificado
+        }
+    ]
     # Crear un ticket
     try:
         # La función create_ticket debe devolver un diccionario con los detalles del ticket creado
         ticket = helpdesk_ticket_instance.create_ticket(
-            partner_name, partner_email, topic, subject, message, team_id, extra_data
+            partner_name, partner_email, topic, subject, message, team_email, attachments, extra_data
         )
         print("ID del Ticket Creado: {id}".format(id=ticket['id']))
     except OdooApiException as e:
@@ -61,6 +69,6 @@ def main(team_id, tag_id):
 
 if __name__ == '__main__':
     main(
-        team_id = 4,
+        team_email = 'helpdesk+apigateway@sasco.cl',
         tag_id = 1
     )

@@ -4,9 +4,10 @@
 from ...exceptions import OdooApiException
 from ...base import OdooApiBase
 
-from .helpdesk_team import HelpdeskTeam
 from ..res.partner import Partner
-
+from .helpdesk_team import HelpdeskTeam
+from ..mail.alias import MailAlias
+from ..ir.attachment import IrAttachment
 class HelpdeskTicket(OdooApiBase):
     """
     Clase para manejar las operaciones de tickets de ayuda (HelpdeskTicket) en la API de Odoo.
@@ -21,6 +22,9 @@ class HelpdeskTicket(OdooApiBase):
         """
         super().__init__(api_host, api_database, api_user, api_password)
         self.partner = Partner(self.api_host, self.api_database, self.api_user, self.api_password)
+        self.helpdesk_team = HelpdeskTeam(self.api_host, self.api_database, self.api_user, self.api_password)
+        self.mail_alias = MailAlias(self.api_host, self.api_database, self.api_user, self.api_password)
+        self.ir_attachment = IrAttachment(self.api_host, self.api_database, self.api_user, self.api_password)
 
     def search(self, domains, action_data = {}):
         """
@@ -111,7 +115,7 @@ class HelpdeskTicket(OdooApiBase):
         """
         return self.api_client.client_execute_kw(self._model, 'unlink', domains, action_data)
 
-    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, extra_data = None):
+    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_email, attachments = [], extra_data = None):
         """
         Crea un nuevo ticket de ayuda en el modelo 'helpdesk.ticket' en Odoo.
 
@@ -121,7 +125,8 @@ class HelpdeskTicket(OdooApiBase):
             topic (str): Tópico o categoría del ticket.
             subject (str): Asunto o título breve del ticket.
             message (str): Mensaje detallado o descripción del problema/incidencia.
-            team_id (int): Identificador del equipo de helpdesk asignado al ticket.
+            team_email (str): Identificador del equipo de helpdesk asignado al ticket.
+            attachments (list, opcional): Lista de diccionarios con los datos de los archivos adjuntos.
             extra_data (dict, opcional): Datos adicionales para inicializar el ticket. Por defecto es None.
 
         Returns:
@@ -133,23 +138,45 @@ class HelpdeskTicket(OdooApiBase):
         """
 
         extra_data = extra_data or {}
+        alias_name, alias_domain = team_email.split('@')
+        # crear o obtener partner
         partner_id = self._get_or_create_partner(partner_name, partner_email)
+        # obtener información del alias en base al alias_name
+        alias = self.mail_alias.search(
+             [
+                ['alias_name','=', alias_name],
+                ['alias_domain', '=', alias_domain]
+            ]
+        )
+        if not alias:
+            raise OdooApiException('No es posible recuperar la información del equipo. Valide que el alias del email %(team_email)s exista.' % {'team_email': team_email})
+        # obtener información del equipo
+        team = self.helpdesk_team.search([['alias_id', '=', alias[0]]])
+        if not team:
+            raise OdooApiException('No es posible recuperar la información del equipo. Valide que el equipo del email %(team_email)s exista.' % {'team_email': team_email})
+        # armar estructura con los datos a enviar del ticket
         ticket_data = {
             'name': f'[{topic}] - {subject}',
             'description': message,
-            'team_id': team_id,
+            'team_id': team[0],
             'partner_id': partner_id,
             **extra_data
         }
-
         ticket_id = self.create(ticket_data)
-        if not ticket_id:
-            raise OdooApiException('Error al crear el ticket')
-
+        # obtener el ticket creado
         ticket = self.read([ticket_id])
         if not ticket:
-            raise OdooApiException('Error al leer el ticket creado')
-
+            raise OdooApiException('Error al leer el ticket creado con ID %(ticket_id)s' % {'ticket_id': ticket_id})
+        for attachment in attachments:
+            file = {
+                'name': attachment['file_name'],
+                'type': 'binary',
+                'datas': attachment['file_content'].decode(),
+                'res_model': self._model,
+                'res_id': ticket_id
+            }
+            self.ir_attachment.create(file)
+        # retonar la información del ticket
         return ticket[0]
 
     def _get_or_create_partner(self, partner_name, partner_email):
@@ -167,12 +194,14 @@ class HelpdeskTicket(OdooApiBase):
             Este es un método auxiliar privado utilizado dentro de create_ticket para abstraer y optimizar
             la gestión de partners en el contexto de creación de tickets.
         """
+        # normalizar correo
         partner_email = str(partner_email).lower()
+        # obtener información del partner
         domains_partner = [['email', '=', partner_email]]
-        partner = self.partner.search_read(domains_partner)
+        partner = self.partner.search(domains_partner)
         if partner:
-            return partner[0]['id']
-
+            return partner[0]
+        # si no existe se crea el parnet
         partner_data = {
             'name': partner_name,
             'type': 'contact',
