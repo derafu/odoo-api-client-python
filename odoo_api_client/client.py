@@ -54,13 +54,13 @@ class ApiClientOdoo:
 
     def client_execute_kw(self, model: str, action: str, domains: list, action_data = {}):
         """
-        Ejecuta acciones en la API de Odoo.
+        Ejecuta una acción específica en la API de Odoo para un modelo dado.
 
         Args:
             model (str): Modelo de Odoo sobre el cual se ejecutará la acción.
-            action (str): Acción a realizar (ej: 'search_read', 'create').
-            domains (list): Parámetros para filtrar las consultas.
-            action_data (dict, opcional): Datos para acciones como actualizar.
+            action (str): Acción a realizar, como 'search_read', 'create', 'write', 'unlink'.
+            domains (list): Parámetros para filtrar las consultas o criterios de búsqueda.
+            action_data (dict, opcional): Datos para acciones como crear o actualizar registros.
 
         Returns:
             list: Resultado de la acción ejecutada en la API de Odoo.

@@ -13,19 +13,37 @@ from ...exceptions import OdooApiException
 
 class SaleOrder(OdooApiBase):
     """
-    Clase para gestionar las operaciones de ventas en la API de Odoo.
-    Permite manejar órdenes de venta y líneas de órdenes, así como interactuar con modelos relacionados.
+    Clase para gestionar operaciones con órdenes de venta (Sale Order) en la API de Odoo.
+
+    Permite manejar órdenes de venta y sus líneas asociadas, así como interactuar con modelos relacionados
+    como socios (partners), compañías (companies) y plantillas de productos (product templates). Hereda de
+    `OdooApiBase`, lo cual le permite utilizar todos los métodos CRUD definidos en la clase base.
 
     Atributos:
-        partner (ResPartner): Instancia de ResPartner para interactuar con el modelo de socios.
-        company (ResCompany): Instancia de ResCompany para interactuar con el modelo de compañías.
+        res_partner (ResPartner): Instancia de ResPartner para interactuar con el modelo de socios.
+        res_company (ResCompany): Instancia de ResCompany para interactuar con el modelo de compañías.
+        sale_order_line (SaleOrderLine): Instancia de SaleOrderLine para interactuar con las líneas de órdenes de venta.
+        product_template (ProductTemplate): Instancia de ProductTemplate para interactuar con plantillas de productos.
+
+    Atributos heredados:
+        api_client (ApiClientOdoo): Cliente de la API de Odoo.
+        _model (str): Modelo de Odoo sobre el cual opera la instancia (`sale.order` en este caso).
+
+    Métodos heredados:
+        search, search_read, search_count, read, create, write, unlink
     """
 
     _model = 'sale.order'
 
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
-        Inicializa la clase SaleOrder, creando instancias de ResPartner y ResCompany.
+        Inicializa la clase `SaleOrder`, creando instancias de ResPartner, ResCompany, SaleOrderLine y ProductTemplate.
+
+        Args:
+            api_host (str): Host de la API de Odoo.
+            api_database (str): Nombre de la base de datos de Odoo.
+            api_user (str): Usuario de la API de Odoo.
+            api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
         self.res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
@@ -58,26 +76,22 @@ class SaleOrder(OdooApiBase):
         # obtener información del producto
         for line in sale['lines']:
             if line['product_id'] != False:
-                domains_product = [['id', '=', line['product_id'][0]]]
-                product = self.product_template.search_read(domains_product, action_data_product)
+                product = self.product_template.read([line['product_id'][0]], action_data_product)
                 line['product'] = {}
                 if product:
                     line['product'] = product[0]
 
         # Agrega información del cliente
         if 'partner_id' in sale and sale['partner_id']:
-            domains_partner = [['id', '=', sale['partner_id'][0]]]
-            partner = self.res_partner.search_read(domains_partner)
+            partner = self.res_partner.read([sale['partner_id'][0]])
             if partner:
                 sale['partner'] = partner[0]
                 if 'parent_id' in sale['partner'] and sale['partner']['parent_id'] != False and sale['partner']['parent_id'] != None:
-                    domains_parent = [['id', '=', sale['partner']['parent_id'][0]]]
-                    sale['partner'] = self.res_partner.search_read(domains_parent)[0]
+                    sale['partner'] = self.res_partner.read([sale['partner']['parent_id'][0]])[0]
 
         # obtener información de la empresa proveedora
         if 'company_id' in sale and sale['company_id']:
-            domains_company_provider = [['id', '=', sale['company_id'][0]]]
-            company = self.res_company.search_read(domains_company_provider, action_data_company)
+            company = self.res_company.read([sale['company_id'][0]], action_data_company)
             if company:
                 sale['company'] = company[0]
         return sale

@@ -14,18 +14,31 @@ from ...exceptions import OdooApiException
 
 class AccountMove(OdooApiBase):
     """
-    Clase para gestionar las operaciones de facturación en la API de Odoo.
-    Permite manejar facturas así como interactuar con modelos relacionados como socios y compañías.
+    Clase para gestionar operaciones de facturación en la API de Odoo.
+
+    Permite manejar facturas y interactuar con modelos relacionados como socios (partners), compañías (companies),
+    pagos (payments), líneas de factura (move lines) y plantillas de productos (product templates).
 
     Atributos:
-        partner (ResPartner): Instancia de ResPartner para interactuar con el modelo de socios.
-        company (ResCompany): Instancia de ResCompany para interactuar con el modelo de compañías.
-        payment (AccountPayment): Instancia de AccountPayment para interactuar con el modelo de pagos.
+        res_partner (ResPartner): Instancia de ResPartner para interactuar con el modelo de socios.
+        res_company (ResCompany): Instancia de ResCompany para interactuar con el modelo de compañías.
+        account_payment (AccountPayment): Instancia de AccountPayment para interactuar con el modelo de pagos.
+        account_move_line (AccountMoveLine): Instancia de AccountMoveLine para interactuar con las líneas de factura.
+        product_template (ProductTemplate): Instancia de ProductTemplate para interactuar con plantillas de productos.
+
+    Métodos heredados:
+        search, search_read, search_count, read, create, write, unlink
     """
 
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
-        Inicializa la clase Account, creando instancias de ResPartner, ResCompany y AccountPayment.
+        Inicializa la clase AccountMove, creando instancias de los modelos relacionados.
+
+        Args:
+            api_host (str): Host de la API de Odoo.
+            api_database (str): Nombre de la base de datos de Odoo.
+            api_user (str): Usuario de la API de Odoo.
+            api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
         self._model = 'account.move'
@@ -38,7 +51,7 @@ class AccountMove(OdooApiBase):
     # sección de métodos personalizado de la clase
     def get_account_move(self, account_id, action_data_account={}, action_data_account_line={}):
         """
-        Obtiene una factura completa incluyendo detalles, información del cliente, de la empresa y pagos asociados.
+        Obtiene una factura completa, incluyendo detalles, información del cliente, de la empresa y pagos asociados.
 
         Args:
             account_id (int): ID de la factura a obtener.
@@ -46,12 +59,12 @@ class AccountMove(OdooApiBase):
             action_data_account_line (dict, opcional): Datos adicionales para la acción en las líneas de la factura.
 
         Returns:
-            dict: Detalles completos de la factura.
+            dict: Detalles completos de la factura, incluyendo líneas, productos, cliente, empresa y pagos.
 
         Raises:
             OdooApiException: Si no se encuentra información asociada a la ID proporcionada.
         """
-        account = self.read([account_id], action_data_account)
+        account = self.read([int(account_id)], action_data_account)
         if not account:
             raise OdooApiException(f'No se encontró información asociada a la ID -> {account_id}')
         account = account[0]
@@ -63,7 +76,7 @@ class AccountMove(OdooApiBase):
         # obtener información del producto
         for line in account['lines']:
             if line['product_id'] != False:
-                domains_product = [[['id', '=', line['product_id'][0]]]]
+                domains_product = [['id', '=', line['product_id'][0]]]
                 product = self.product_template.search_read(domains_product, action_data_product = {})
                 line['product'] = {}
                 if len(product) != 0:

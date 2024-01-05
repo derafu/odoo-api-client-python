@@ -13,13 +13,30 @@ from ...exceptions import OdooApiException
 
 class HelpdeskTicket(OdooApiBase):
     """
-    Clase para manejar las operaciones de tickets de ayuda (HelpdeskTicket) en la API de Odoo.
-    Hereda de OdooApiBase y utiliza métodos específicos para trabajar con el modelo 'helpdesk.ticket'.
+    Clase para manejar operaciones con tickets de ayuda (HelpdeskTicket) en la API de Odoo.
+
+    Esta clase permite crear y gestionar tickets de ayuda en Odoo, interactuando con el modelo 'helpdesk.ticket'.
+    También maneja entidades relacionadas como socios (partners) y equipos de helpdesk.
+
+    Atributos:
+        res_partner (ResPartner): Instancia de ResPartner para interactuar con el modelo de socios.
+        helpdesk_team (HelpdeskTeam): Instancia de HelpdeskTeam para gestionar equipos de helpdesk.
+        mail_alias (MailAlias): Instancia de MailAlias para manejar alias de correo electrónico.
+        ir_attachment (IrAttachment): Instancia de IrAttachment para adjuntar archivos a tickets.
+
+    Métodos heredados:
+        search, search_read, search_count, read, create, write, unlink
     """
 
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
-        Inicializa la clase HelpdeskTicket, creando instancias de ResPartner.
+        Inicializa la clase HelpdeskTicket y sus dependencias.
+
+        Args:
+            api_host (str): Host de la API de Odoo.
+            api_database (str): Nombre de la base de datos de Odoo.
+            api_user (str): Usuario de la API de Odoo.
+            api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
         self._model = 'helpdesk.ticket'
