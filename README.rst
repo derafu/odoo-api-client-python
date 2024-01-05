@@ -5,4 +5,5 @@ Cliente de API para realizar la integración con los servicios web de Odoo desde
 
 .. code:: shell
 
-    $ pip install git+ssh://git@github.com/sascocl/odoo-api-client-python.git#egg=odoo_api_client
+    $ pip uninstall odoo_api_client
+    $ pip install --no-cache-dir git+ssh://git@github.com/sascocl/odoo-api-client-python.git#egg=odoo_api_client
