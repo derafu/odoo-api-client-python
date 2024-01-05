@@ -76,7 +76,7 @@ class ApiClientOdoo:
 
         parameters = [domains]
         try:
-            if action_data == {}:
+            if isinstance(action_data, dict):
                 return self._api_xmlrpc.execute_kw(self._api_database, self._api_uid, self._api_password, model, action, parameters, action_data)
             if action == 'write':
                 parameters.append(action_data)
