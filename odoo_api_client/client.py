@@ -52,7 +52,7 @@ class ApiClientOdoo:
         except OdooApiException as e:
             raise OdooApiException(f'Error al obtener UID: {e}')
 
-    def client_execute_kw(self, model: str, action: str, domains = {}, action_data = {}):
+    def client_execute_kw(self, model: str, action: str, domains = [], action_data = {}):
         """
         Ejecuta una acción específica en la API de Odoo para un modelo dado.
 
@@ -78,7 +78,7 @@ class ApiClientOdoo:
             if action == 'create':
                 return self._api_xmlrpc.execute_kw(self._api_database, self._api_uid, self._api_password, model, action, action_data)
             else:
-                if domains == {}:
+                if len(domains) == 0:
                     raise OdooApiException("El argumento 'domains' no debe ser una lista vacía.")
                 parameters = [domains]
                 if action == 'write':
