@@ -32,4 +32,4 @@ class ResUser(OdooApiBase):
             api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self.model = 'res.user'
+        self.model = 'res.users'
