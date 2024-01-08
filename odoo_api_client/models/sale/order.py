@@ -7,6 +7,7 @@ from .order_line import SaleOrderLine
 from ..res.partner import ResPartner
 from ..res.company import ResCompany
 from ..product.template import ProductTemplate
+from ..mail.message import MailMessage
 
 from ...exceptions import OdooApiException
 
@@ -33,6 +34,37 @@ class SaleOrder(OdooApiBase):
         search, search_read, search_count, read, create, write, unlink
     """
 
+    @property
+    def res_partner(self):
+        if not hasattr(self, '_res_partner'):
+            self._res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._res_partner
+
+    @property
+    def res_company(self):
+        if not hasattr(self, '_res_company'):
+            self._res_company = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._res_company
+
+    @property
+    def product_template(self):
+        if not hasattr(self, '_product_template'):
+            self._product_template = ProductTemplate(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._product_template
+
+    @property
+    def sale_order_line(self):
+        if not hasattr(self, '_sale_order_line'):
+            self._sale_order_line = SaleOrderLine(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._sale_order_line
+
+    @property
+    def mail_message(self):
+        if not hasattr(self, '_mail_message'):
+            self._mail_message = MailMessage(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._mail_message
+
+
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
         Inicializa la clase `SaleOrder`, creando instancias de ResPartner, ResCompany, SaleOrderLine y ProductTemplate.
@@ -45,10 +77,6 @@ class SaleOrder(OdooApiBase):
         """
         super().__init__(api_host, api_database, api_user, api_password)
         self.model = 'sale.order'
-        self.res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.res_company = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.sale_order_line = SaleOrderLine(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.product_template = ProductTemplate(self.api_host, self.api_database, self.api_user, self.api_password)
 
     # sección de métodos personalizado de la clase
     def get_sale_order(self, sale_id, action_data_sale = {}, action_data_sale_line = {}, action_data_product = {}, action_data_company = {}):

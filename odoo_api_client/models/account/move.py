@@ -33,6 +33,55 @@ class AccountMove(OdooApiBase):
         search, search_read, search_count, read, create, write, unlink
     """
 
+
+    @property
+    def res_user(self):
+        if not hasattr(self, '_res_user'):
+            self._res_user = ResUser(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._res_user
+
+    @property
+    def res_partner(self):
+        if not hasattr(self, '_res_partner'):
+            self._res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._res_partner
+
+    @property
+    def res_company(self):
+        if not hasattr(self, '_res_company'):
+            self._res_company = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._res_company
+
+    @property
+    def account_tax(self):
+        if not hasattr(self, '_account_tax'):
+            self._account_tax = AccountTax(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._account_tax
+
+    @property
+    def account_payment(self):
+        if not hasattr(self, '_account_payment'):
+            self._account_payment = AccountPayment(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._account_payment
+
+    @property
+    def account_move_line(self):
+        if not hasattr(self, '_account_move_line'):
+            self._account_move_line = AccountMoveLine(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._account_move_line
+
+    @property
+    def product_template(self):
+        if not hasattr(self, '_product_template'):
+            self._product_template = ProductTemplate(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._product_template
+
+    @property
+    def mail_message(self):
+        if not hasattr(self, '_mail_message'):
+            self._mail_message = MailMessage(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._mail_message
+
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
         Inicializa la clase AccountMove, creando instancias de los modelos relacionados.
@@ -45,14 +94,6 @@ class AccountMove(OdooApiBase):
         """
         super().__init__(api_host, api_database, api_user, api_password)
         self.model = 'account.move'
-        self.res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.res_company = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.account_tax = AccountTax(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.account_payment = AccountPayment(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.account_move_line = AccountMoveLine(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.product_template = ProductTemplate(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.res_user = ResUser(self.api_host, self.api_database, self.api_user, self.api_password)
-        self.mail_message = MailMessage(self.api_host, self.api_database, self.api_user, self.api_password)
 
     # sección de métodos personalizado de la clase
     def get_account_move(self, account_id, action_data_account={}, action_data_account_line={}, action_data_product = {}, action_data_company = {}, action_data_payment = {}):

@@ -18,6 +18,11 @@ class ApiClientOdoo:
         _api_uid (int): UID del usuario autenticado.
         _api_xmlrpc (ServerProxy): Proxy del servidor para realizar llamadas XML-RPC.
     """
+    _api_host = None
+    _api_database = None
+    _api_user = None
+    _api_password = None
+    _api_uid = None
 
     def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
         """
@@ -33,7 +38,8 @@ class ApiClientOdoo:
         self._api_database = api_database
         self._api_user = api_user
         self._api_password = api_password
-        self._api_uid = self.__get_api_uid()
+        if self._api_uid is None:
+            self._api_uid = self.__get_api_uid()
         self._api_xmlrpc = xmlrpc.client.ServerProxy(f'{self._api_host}/xmlrpc/2/object')
 
     def __get_api_uid(self) -> int:
