@@ -49,7 +49,7 @@ class AccountMove(OdooApiBase):
         self.product_template = ProductTemplate(self.api_host, self.api_database, self.api_user, self.api_password)
 
     # sección de métodos personalizado de la clase
-    def get_account_move(self, account_id, action_data_account={}, action_data_account_line={}):
+    def get_account_move(self, account_id, action_data_account={}, action_data_account_line={}, action_data_product = {}, action_data_company = {}, action_data_payment = {}):
         """
         Obtiene una factura completa, incluyendo detalles, información del cliente, de la empresa y pagos asociados.
 
@@ -71,20 +71,19 @@ class AccountMove(OdooApiBase):
 
         # Obtener el detalle del documento
         domains_account_line = [['account_id', '=', account['id']]]
-        account['lines'] = self.account_move_line.search_read(domains_account_line, action_data_account_line)
+        account['lines'] = self.account_move_line.search_read(domains_account_line, action_data = action_data_account_line)
 
         # obtener información del producto
         for line in account['lines']:
             if line['product_id'] != False:
-                domains_product = [['id', '=', line['product_id'][0]]]
-                product = self.product_template.search_read(domains_product, action_data_product = {})
+                product = self.product_template.read([line['product_id'][0]], action_data = action_data_product)
                 line['product'] = {}
                 if len(product) != 0:
                     line['product'] = product[0]
 
         # Agregar información del cliente
         if 'partner_id' in account and account['partner_id']:
-            partner = self.res_partner.search_read([['id', '=', account['partner_id'][0]]], {})[0]
+            partner = self.res_partner.read([account['partner_id'][0]])
             if partner:
                 account['partner'] = partner[0]
                 if 'parent_id' in partner and partner['parent_id']:
@@ -93,14 +92,13 @@ class AccountMove(OdooApiBase):
 
         # Agregar información de la empresa proveedora
         if 'company_id' in account and account['company_id']:
-            domains_company_provider = [['id', '=', account['company_id'][0]]]
-            company = self.res_company.search_read(domains_company_provider)
-            account['company'] = company[0]
+            company = self.res_company.read([account['company_id'][0]], action_data = action_data_company)
+            if company:
+                account['company'] = company[0]
 
         # Agregar información del pago
         if 'payment_id' in account and account['payment_id']:
-            domains_payment = [['id', '=', account['payment_id'][0]]]
-            payment = self.account_payment.search_read(domains_payment, {})
+            payment = self.account_payment.read([account['payment_id'][0]], action_data = action_data_payment)
             account['payment'] = payment[0]
 
         return account

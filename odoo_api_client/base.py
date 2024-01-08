@@ -88,7 +88,6 @@ class OdooApiBase:
         return self.api_client.client_execute_kw(self.model, 'read', domains = domains, action_data = action_data)
 
     def create(self, action_data):
-        print(action_data)
         """
         Crea un elemento.
 

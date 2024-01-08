@@ -63,19 +63,19 @@ class SaleOrder(OdooApiBase):
         Returns:
             dict: Detalles completos de la orden.
         """
-        sale = self.read([int(sale_id)], action_data_sale)
+        sale = self.read([int(sale_id)], action_data = action_data_sale)
         if not sale:
             raise OdooApiException('No se encontro información asocidada a la ID -> %(sale_id)s' % {'sale_id': sale_id})
         sale = sale[0]
 
         # obtener el detalle del documento
         domains_sale_line = [['order_id', '=', sale['id']]]
-        sale['lines'] = self.sale_order_line.search_read(domains_sale_line, action_data_sale_line)
+        sale['lines'] = self.sale_order_line.search_read(domains_sale_line, action_data = action_data_sale_line)
 
         # obtener información del producto
         for line in sale['lines']:
             if line['product_id'] != False:
-                product = self.product_template.read([line['product_id'][0]], action_data_product)
+                product = self.product_template.read([line['product_id'][0]], action_data = action_data_product)
                 line['product'] = {}
                 if product:
                     line['product'] = product[0]
@@ -90,7 +90,7 @@ class SaleOrder(OdooApiBase):
 
         # obtener información de la empresa proveedora
         if 'company_id' in sale and sale['company_id']:
-            company = self.res_company.read([sale['company_id'][0]], action_data_company)
+            company = self.res_company.read([sale['company_id'][0]], action_data = action_data_company)
             if company:
                 sale['company'] = company[0]
         return sale
