@@ -5,9 +5,12 @@ from ...base import OdooApiBase
 
 from .payment import AccountPayment
 from .move_line import AccountMoveLine
+from .tax import AccountTax
 from ..res.partner import ResPartner
+from ..res.user import ResUser
 from ..res.company import ResCompany
 from ..product.template import ProductTemplate
+from ..mail.message import MailMessage
 
 from ...exceptions import OdooApiException
 
@@ -44,9 +47,12 @@ class AccountMove(OdooApiBase):
         self.model = 'account.move'
         self.res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
         self.res_company = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
+        self.account_tax = AccountTax(self.api_host, self.api_database, self.api_user, self.api_password)
         self.account_payment = AccountPayment(self.api_host, self.api_database, self.api_user, self.api_password)
         self.account_move_line = AccountMoveLine(self.api_host, self.api_database, self.api_user, self.api_password)
         self.product_template = ProductTemplate(self.api_host, self.api_database, self.api_user, self.api_password)
+        self.res_user = ResUser(self.api_host, self.api_database, self.api_user, self.api_password)
+        self.mail_message = MailMessage(self.api_host, self.api_database, self.api_user, self.api_password)
 
     # sección de métodos personalizado de la clase
     def get_account_move(self, account_id, action_data_account={}, action_data_account_line={}, action_data_product = {}, action_data_company = {}, action_data_payment = {}):
