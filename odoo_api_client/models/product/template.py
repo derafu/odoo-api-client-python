@@ -14,7 +14,7 @@ class ProductTemplate(OdooApiBase):
 
     Atributos heredados:
         api_client (ApiClientOdoo): Cliente de la API de Odoo.
-        _model (str): Modelo de Odoo sobre el cual opera la instancia (`product.template` en este caso).
+        model (str): Modelo de Odoo sobre el cual opera la instancia (`product.template` en este caso).
 
     Métodos heredados:
         search, search_read, search_count, read, create, write, unlink
@@ -32,4 +32,4 @@ class ProductTemplate(OdooApiBase):
             api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self._model = 'product.template'
+        self.model = 'product.template'

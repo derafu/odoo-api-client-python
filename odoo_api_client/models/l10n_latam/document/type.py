@@ -18,4 +18,4 @@ class L10nLatamDocumentType(OdooApiBase):
             api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self._model = 'l10n_latam.document.type'
+        self.model = 'l10n_latam.document.type'

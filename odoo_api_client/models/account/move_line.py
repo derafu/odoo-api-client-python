@@ -15,7 +15,7 @@ class AccountMoveLine(OdooApiBase):
 
     Atributos heredados:
         api_client (ApiClientOdoo): Cliente de la API de Odoo.
-        _model (str): Modelo de Odoo sobre el cual opera la instancia (`account.move.line` en este caso).
+        model (str): Modelo de Odoo sobre el cual opera la instancia (`account.move.line` en este caso).
 
     Métodos heredados:
         search, search_read, search_count, read, create, write, unlink
@@ -36,4 +36,4 @@ class AccountMoveLine(OdooApiBase):
             account_move_line_api = AccountMoveLine('https://miinstancia.odoo.com', 'mi_base_de_datos', 'mi_usuario', 'mi_contraseña')
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self._model = 'account.move.line'
+        self.model = 'account.move.line'

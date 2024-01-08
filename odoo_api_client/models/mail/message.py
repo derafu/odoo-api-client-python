@@ -14,7 +14,7 @@ class MailMessage(OdooApiBase):
 
     Atributos heredados:
         api_client (ApiClientOdoo): Cliente de la API de Odoo.
-        _model (str): Modelo de Odoo sobre el cual opera la instancia (`mail.message` en este caso).
+        model (str): Modelo de Odoo sobre el cual opera la instancia (`mail.message` en este caso).
 
     Métodos heredados:
         search, search_read, search_count, read, create, write, unlink
@@ -32,4 +32,4 @@ class MailMessage(OdooApiBase):
             api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self._model = 'mail.message'
+        self.model = 'mail.message'

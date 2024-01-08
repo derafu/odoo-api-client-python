@@ -41,7 +41,7 @@ class AccountMove(OdooApiBase):
             api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self._model = 'account.move'
+        self.model = 'account.move'
         self.res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
         self.res_company = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
         self.account_payment = AccountPayment(self.api_host, self.api_database, self.api_user, self.api_password)

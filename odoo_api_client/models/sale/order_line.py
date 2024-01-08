@@ -15,7 +15,7 @@ class SaleOrderLine(OdooApiBase):
 
     Atributos heredados:
         api_client (ApiClientOdoo): Cliente de la API de Odoo.
-        _model (str): Modelo de Odoo sobre el cual opera la instancia (`sale.order.line` en este caso).
+        model (str): Modelo de Odoo sobre el cual opera la instancia (`sale.order.line` en este caso).
 
     Métodos heredados:
         search, search_read, search_count, read, create, write, unlink
@@ -33,4 +33,4 @@ class SaleOrderLine(OdooApiBase):
             api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self._model = 'sale.order.line'
+        self.model = 'sale.order.line'

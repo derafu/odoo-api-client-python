@@ -39,7 +39,7 @@ class HelpdeskTicket(OdooApiBase):
             api_password (str): Contraseña del usuario de la API.
         """
         super().__init__(api_host, api_database, api_user, api_password)
-        self._model = 'helpdesk.ticket'
+        self.model = 'helpdesk.ticket'
         self.res_partner = ResPartner(self.api_host, self.api_database, self.api_user, self.api_password)
         self.helpdesk_team = HelpdeskTeam(self.api_host, self.api_database, self.api_user, self.api_password)
         self.mail_alias = MailAlias(self.api_host, self.api_database, self.api_user, self.api_password)
@@ -102,7 +102,7 @@ class HelpdeskTicket(OdooApiBase):
                 'name': attachment['file_name'],
                 'type': 'binary',
                 'datas': attachment['file_content'].decode(),
-                'res_model': self._model,
+                'res_model': self.model,
                 'res_id': ticket_id
             }
             self.ir_attachment.create(file)
