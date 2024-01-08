@@ -36,10 +36,9 @@ class OdooApiBase:
         self.api_password =  api_password
         self.api_client = ApiClientOdoo(self.api_host, self.api_database, self.api_user, self.api_password)
 
-    # Métodos para el manejo del encabezado de la orden
     def search(self, domains, action_data={}):
         """
-        Busca órdenes de facturación basado en un filtro de dominio.
+        Busca elementos basado en un filtro de dominio.
 
         Args:
             domains (list): Lista de criterios de filtro.
@@ -52,7 +51,7 @@ class OdooApiBase:
 
     def search_read(self, domains, action_data={}):
         """
-        Realiza una búsqueda y lectura de órdenes de facturación.
+        Realiza una búsqueda y lectura de elementos.
 
         Args:
             domains (list): Lista de criterios de filtro.
@@ -65,7 +64,7 @@ class OdooApiBase:
 
     def search_count(self, domains, action_data={}):
         """
-        Cuenta el número de órdenes de facturación que coinciden con un filtro de búsqueda.
+        Cuenta el número de elementos que coinciden con un filtro de búsqueda.
 
         Args:
             domains (list): Lista de criterios de filtro.
@@ -77,7 +76,7 @@ class OdooApiBase:
 
     def read(self, domains, action_data={}):
         """
-        Obtiene los datos de órdenes de facturación específicas por ID.
+        Obtiene los datos de elementos específicas por ID.
 
         Args:
             domains (list): Lista de IDs de las órdenes.
@@ -88,22 +87,21 @@ class OdooApiBase:
         """
         return self.api_client.client_execute_kw(self._model, 'read', domains, action_data)
 
-    def create(self, domains, action_data):
+    def create(self, action_data):
         """
-        Crea una nueva orden de facturación.
+        Crea un elemento.
 
         Args:
-            domains (list): No se utiliza en este método, pero se mantiene por consistencia.
-            action_data (dict): Datos para inicializar la orden.
+            action_data (dict): Datos para inicializar la creación.
 
         Returns:
-            int: ID de la orden creada.
+            int: ID del elemento creado.
         """
-        return self.api_client.client_execute_kw(self._model, 'create', domains, action_data)
+        return self.api_client.client_execute_kw(self._model, 'create', action_data)
 
     def write(self, domains, action_data):
         """
-        Actualiza una o más órdenes de facturación.
+        Actualiza uno o mas elementos.
 
         Args:
             domains (list): IDs de las órdenes a actualizar.
@@ -116,7 +114,7 @@ class OdooApiBase:
 
     def unlink(self, domains, action_data={}):
         """
-        Elimina órdenes de facturación.
+        Elimina elementos.
 
         Args:
             domains (list): IDs de las órdenes a eliminar.
@@ -125,3 +123,17 @@ class OdooApiBase:
             bool: Verdadero si la operación fue exitosa.
         """
         return self.api_client.client_execute_kw(self._model, 'unlink', domains, action_data)
+
+    def action_method(self, action, domains, action_data={}):
+        """
+        Realiza una acción fuera de las definidas por defecto
+
+        Args:
+            action (str): Acción a realizar en odoo
+            domains (list): IDs de las órdenes a actualizar.
+            action_data (dict): Campos y valores a actualizar.
+
+        Returns:
+            bool: Verdadero si la operación fue exitosa.
+        """
+        return self.api_client.client_execute_kw(self._model,action, domains, action_data)

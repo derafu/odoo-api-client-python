@@ -52,7 +52,7 @@ class ApiClientOdoo:
         except OdooApiException as e:
             raise OdooApiException(f'Error al obtener UID: {e}')
 
-    def client_execute_kw(self, model: str, action: str, domains: list, action_data = {}):
+    def client_execute_kw(self, model: str, action: str, domains = {}, action_data = {}):
         """
         Ejecuta una acción específica en la API de Odoo para un modelo dado.
 
@@ -60,7 +60,7 @@ class ApiClientOdoo:
             model (str): Modelo de Odoo sobre el cual se ejecutará la acción.
             action (str): Acción a realizar, como 'search_read', 'create', 'write', 'unlink'.
             domains (list): Parámetros para filtrar las consultas o criterios de búsqueda.
-            action_data (dict, opcional): Datos para acciones como crear o actualizar registros.
+            action_data (dict, opcional): Datos para acciones como de filtrado de campos, limites, paginación o actualizar/crear registros.
 
         Returns:
             list: Resultado de la acción ejecutada en la API de Odoo.
@@ -69,17 +69,21 @@ class ApiClientOdoo:
             OdooApiException: Si ocurre un error al realizar la acción en la API.
             ValueError: Si los argumentos no son del tipo esperado.
         """
-        if not isinstance(model, str) or not isinstance(action, str) or not (isinstance(domains, list) or isinstance(domains, dict)):
+        if not isinstance(model, str) or not isinstance(action, str) or not isinstance(domains, list):
             raise OdooApiException("Los argumentos 'model', 'action' y 'domains' deben ser de tipo str, str y list respectivamente.")
-        if action_data is not None and not isinstance(action_data, dict):
-            raise OdooApiException("El argumento 'action_data' debe ser un diccionario.")
+        if action_data is not None and not (isinstance(action_data, dict) or isinstance(action_data, list)):
+            raise OdooApiException("El argumento 'action_data' debe ser un diccionario o una lista de elementos.")
 
-        parameters = [domains]
         try:
-            if isinstance(action_data, dict):
+            if action == 'create':
+                return self._api_xmlrpc.execute_kw(self._api_database, self._api_uid, self._api_password, model, action, action_data)
+            else:
+                if domains == {}:
+                    raise OdooApiException("El argumento 'domains' no debe ser una lista vacía.")
+                parameters = [domains]
+                if action == 'write':
+                    parameters.append(action_data)
+                    return self._api_xmlrpc.execute_kw(self._api_database, self._api_uid, self._api_password, model, action, parameters)
                 return self._api_xmlrpc.execute_kw(self._api_database, self._api_uid, self._api_password, model, action, parameters, action_data)
-            if action == 'write':
-                parameters.append(action_data)
-                return self._api_xmlrpc.execute_kw(self._api_database, self._api_uid, self._api_password, model, action, parameters)
         except xmlrpc.client.Fault as e:
             raise OdooApiException(f'Error al ejecutar la petición al modelo {model}. Código de error {e.faultCode}. Error {e.faultString}')

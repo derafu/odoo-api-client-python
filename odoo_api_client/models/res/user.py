@@ -4,7 +4,7 @@
 from ...base import OdooApiBase
 
 
-class User(OdooApiBase):
+class ResUser(OdooApiBase):
     """
     Clase para manejar operaciones con usuarios (users) en la API de Odoo.
 

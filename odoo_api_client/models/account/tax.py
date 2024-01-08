@@ -1,0 +1,21 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+
+from ...base import OdooApiBase
+
+
+class AccountTax(OdooApiBase):
+
+    def __init__(self, api_host: str, api_database: str, api_user: str, api_password: str):
+        """
+        Inicializa la clase `AccountTax`, estableciendo la conexión con la API de Odoo y definiendo
+        el modelo específico con el que esta clase trabajará.
+
+        Args:
+            api_host (str): Host de la API de Odoo.
+            api_database (str): Nombre de la base de datos de Odoo.
+            api_user (str): Usuario de la API de Odoo.
+            api_password (str): Contraseña del usuario de la API.
+        """
+        super().__init__(api_host, api_database, api_user, api_password)
+        self._model = 'account.tax'
