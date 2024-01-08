@@ -47,7 +47,7 @@ class OdooApiBase:
         Returns:
             list: Identificadores de órdenes que coinciden con el filtro.
         """
-        return self.api_client.client_execute_kw(self.model, 'search', domains, action_data)
+        return self.api_client.client_execute_kw(self.model, 'search', domains = domains, action_data = action_data)
 
     def search_read(self, domains, action_data={}):
         """
@@ -60,7 +60,7 @@ class OdooApiBase:
         Returns:
             list: Datos de los registros que coinciden con el filtro.
         """
-        return self.api_client.client_execute_kw(self.model, 'search_read', domains, action_data)
+        return self.api_client.client_execute_kw(self.model, 'search_read', domains = domains, action_data = action_data)
 
     def search_count(self, domains, action_data={}):
         """
@@ -72,7 +72,7 @@ class OdooApiBase:
         Returns:
             int: Número de registros que coinciden con el filtro.
         """
-        return self.api_client.client_execute_kw(self.model, 'search_count', domains, action_data)
+        return self.api_client.client_execute_kw(self.model, 'search_count', domains = domains, action_data = action_data)
 
     def read(self, domains, action_data={}):
         """
@@ -85,9 +85,10 @@ class OdooApiBase:
         Returns:
             list: Datos de las órdenes especificadas.
         """
-        return self.api_client.client_execute_kw(self.model, 'read', domains, action_data)
+        return self.api_client.client_execute_kw(self.model, 'read', domains = domains, action_data = action_data)
 
     def create(self, action_data):
+        print(action_data)
         """
         Crea un elemento.
 
@@ -97,7 +98,7 @@ class OdooApiBase:
         Returns:
             int: ID del elemento creado.
         """
-        return self.api_client.client_execute_kw(self.model, 'create', action_data)
+        return self.api_client.client_execute_kw(self.model, 'create', action_data = action_data)
 
     def write(self, domains, action_data):
         """
@@ -110,7 +111,7 @@ class OdooApiBase:
         Returns:
             bool: Verdadero si la operación fue exitosa.
         """
-        return self.api_client.client_execute_kw(self.model, 'write', domains, action_data)
+        return self.api_client.client_execute_kw(self.model, 'write', domains = domains, action_data = action_data)
 
     def unlink(self, domains, action_data={}):
         """
@@ -122,7 +123,7 @@ class OdooApiBase:
         Returns:
             bool: Verdadero si la operación fue exitosa.
         """
-        return self.api_client.client_execute_kw(self.model, 'unlink', domains, action_data)
+        return self.api_client.client_execute_kw(self.model, 'unlink', domains = domains, action_data = action_data)
 
     def action_method(self, action, domains, action_data={}):
         """
@@ -136,4 +137,4 @@ class OdooApiBase:
         Returns:
             bool: Verdadero si la operación fue exitosa.
         """
-        return self.api_client.client_execute_kw(self.model,action, domains, action_data)
+        return self.api_client.client_execute_kw(self.model,action, domains = domains, action_data = action_data)

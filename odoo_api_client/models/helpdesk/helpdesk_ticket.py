@@ -73,7 +73,7 @@ class HelpdeskTicket(OdooApiBase):
         partner_id = self._get_or_create_partner(partner_name, partner_email)
         # obtener información del alias en base al alias_name
         alias = self.mail_alias.search(
-             [
+            domains = [
                 ['alias_name','=', alias_name],
                 ['alias_domain', '=', alias_domain]
             ]
@@ -81,7 +81,7 @@ class HelpdeskTicket(OdooApiBase):
         if not alias:
             raise OdooApiException('No es posible recuperar la información del equipo. Valide que el alias del email %(team_email)s exista.' % {'team_email': team_email})
         # obtener información del equipo
-        team = self.helpdesk_team.search([['alias_id', '=', alias[0]]])
+        team = self.helpdesk_team.search(domains = [['alias_id', '=', alias[0]]])
         if not team:
             raise OdooApiException('No es posible recuperar la información del equipo. Valide que el equipo del email %(team_email)s exista.' % {'team_email': team_email})
         # armar estructura con los datos a enviar del ticket
@@ -92,9 +92,9 @@ class HelpdeskTicket(OdooApiBase):
             'partner_id': partner_id,
             **extra_data
         }
-        ticket_id = self.create(ticket_data)
+        ticket_id = self.create(action_data = [ticket_data])
         # obtener el ticket creado
-        ticket = self.read([ticket_id])
+        ticket = self.read(domains = [ticket_id])
         if not ticket:
             raise OdooApiException('Error al leer el ticket creado con ID %(ticket_id)s' % {'ticket_id': ticket_id})
         for attachment in attachments:
@@ -105,7 +105,7 @@ class HelpdeskTicket(OdooApiBase):
                 'res_model': self.model,
                 'res_id': ticket_id
             }
-            self.ir_attachment.create(file)
+            self.ir_attachment.create(action_data = [file])
         # retonar la información del ticket
         return ticket[0]
 
@@ -128,7 +128,7 @@ class HelpdeskTicket(OdooApiBase):
         partner_email = str(partner_email).lower()
         # obtener información del partner
         domains_partner = [['email', '=', partner_email]]
-        partner = self.res_partner.search(domains_partner)
+        partner = self.res_partner.search(domains = domains_partner)
         if partner:
             return partner[0]
         # si no existe se crea el parnet
@@ -138,4 +138,4 @@ class HelpdeskTicket(OdooApiBase):
             'company_type': 'person',
             'email': partner_email,
         }
-        return self.res_partner.create(partner_data)
+        return self.res_partner.create(action_data = [partner_data])

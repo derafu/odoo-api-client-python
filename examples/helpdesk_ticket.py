@@ -60,7 +60,7 @@ def main(team_email, tag_id):
     # Obtener los detalles de un ticket
     try:
         ticket_id = ticket['id']  # Se asume que 'ticket' contiene la clave 'id'
-        ticket_data = helpdesk_ticket_instance.read([ticket_id])
+        ticket_data = helpdesk_ticket_instance.read(domains = [ticket_id])
         print("Detalles del Ticket (ID: {id}):".format(id=ticket_id))
         print(ticket_data)
     except OdooApiException as e:
