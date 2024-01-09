@@ -56,7 +56,7 @@ class AccountMove(OdooApiBase):
     @property
     def res_country(self):
         if not hasattr(self, '_res_country'):
-            self._res_country = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
+            self._res_country = ResCountry(self.api_host, self.api_database, self.api_user, self.api_password)
         return self._res_country
 
     @property
