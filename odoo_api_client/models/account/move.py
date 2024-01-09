@@ -9,6 +9,7 @@ from .tax import AccountTax
 from ..res.partner import ResPartner
 from ..res.user import ResUser
 from ..res.company import ResCompany
+from ..res.country import ResCountry
 from ..product.template import ProductTemplate
 from ..mail.message import MailMessage
 
@@ -51,6 +52,12 @@ class AccountMove(OdooApiBase):
         if not hasattr(self, '_res_company'):
             self._res_company = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
         return self._res_company
+
+    @property
+    def res_country(self):
+        if not hasattr(self, '_res_country'):
+            self._res_country = ResCompany(self.api_host, self.api_database, self.api_user, self.api_password)
+        return self._res_country
 
     @property
     def account_tax(self):
