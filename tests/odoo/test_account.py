@@ -1,18 +1,14 @@
 import unittest
 from os import getenv
-from odoo_api_client.api_client import ApiException
-from odoo_api_client.api_client.models.account.move import AccountMove
+from odoo_api_client import ApiException
+from odoo_api_client.models.account.move import AccountMove
 
 class TestAccountMove(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
         cls.verbose = bool(int(getenv('TEST_ODOO_VERBOSE', 0)))
-        api_host = getenv('ODOO_API_HOST', '').strip()
-        api_database = getenv('ODOO_API_DATABASE', '').strip()
-        api_user = getenv('ODOO_API_USER', '').strip()
-        api_password = getenv('ODOO_API_PASSWORD', '').strip()
-        cls.client = AccountMove(api_host, api_database, api_user, api_password)
+        cls.client = AccountMove()
 
     def test_get_account_move(self):
         account_move_id = getenv('TEST_ODOO_ACCOUNT_MOVE_ID', '').strip()

@@ -1,19 +1,15 @@
 import unittest
 import base64
 from os import getenv
-from odoo_api_client.api_client import ApiException
-from odoo_api_client.api_client.models.helpdesk.helpdesk_ticket import HelpdeskTicket
+from odoo_api_client import ApiException
+from odoo_api_client.models.helpdesk.helpdesk_ticket import HelpdeskTicket
 
 class TestAccountMove(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
         cls.verbose = bool(int(getenv('TEST_ODOO_VERBOSE', 0)))
-        api_host = getenv('ODOO_API_HOST', '').strip()
-        api_database = getenv('ODOO_API_DATABASE', '').strip()
-        api_user = getenv('ODOO_API_USER', '').strip()
-        api_password = getenv('ODOO_API_PASSWORD', '').strip()
-        cls.client = HelpdeskTicket(api_host, api_database, api_user, api_password)
+        cls.client = HelpdeskTicket()
 
     def test_create_helpdesk_ticket(self):
         partner_email = getenv('TEST_ODOO_HELPDESK_TICKET_PARTNER_EMAIL', '').strip()

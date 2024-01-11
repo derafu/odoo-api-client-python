@@ -6,6 +6,3 @@ tests: install-dev
 
 docs:
 	sphinx-apidoc -o docs odoo_api_client && sphinx-build -b html docs docs/_build/html
-
-clean:
-	rm -rf dist apigatewaycl.egg-info apigatewaycl/__pycache__ apigatewaycl/*.pyc
