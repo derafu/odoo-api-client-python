@@ -27,31 +27,31 @@ class SaleOrder(ApiBase):
     @property
     def res_partner(self):
         if not hasattr(self, '_res_partner'):
-            self._res_partner = ResPartner(self.client.api_host, self.client.api_database, self.client.api_database, self.client.api_password)
+            self._res_partner = ResPartner(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._res_partner
 
     @property
     def res_company(self):
         if not hasattr(self, '_res_company'):
-            self._res_company = ResCompany(self.client.api_host, self.client.api_database, self.client.api_database, self.client.api_password)
+            self._res_company = ResCompany(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._res_company
 
     @property
     def product_template(self):
         if not hasattr(self, '_product_template'):
-            self._product_template = ProductTemplate(self.client.api_host, self.client.api_database, self.client.api_database, self.client.api_password)
+            self._product_template = ProductTemplate(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._product_template
 
     @property
     def sale_order_line(self):
         if not hasattr(self, '_sale_order_line'):
-            self._sale_order_line = SaleOrderLine(self.client.api_host, self.client.api_database, self.client.api_database, self.client.api_password)
+            self._sale_order_line = SaleOrderLine(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._sale_order_line
 
     @property
     def mail_message(self):
         if not hasattr(self, '_mail_message'):
-            self._mail_message = MailMessage(self.client.api_host, self.client.api_database, self.client.api_database, self.client.api_password)
+            self._mail_message = MailMessage(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._mail_message
 
     # sección de métodos personalizado de la clase
