@@ -52,7 +52,7 @@ class HelpdeskTicket(ApiBase):
             self._ir_attachment = IrAttachment(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._ir_attachment
 
-    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_email, attachments = [], extra_data = None):
+    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, attachments = [], extra_data = None):
         """
         Crea un nuevo ticket de soporte técnico en Odoo.
 
@@ -68,22 +68,12 @@ class HelpdeskTicket(ApiBase):
         :raises ApiException: Si no se puede recuperar la información del equipo o al crear el ticket.
         """
         extra_data = extra_data or {}
-        alias_name, alias_domain = team_email.split('@')
         # crear o obtener partner
         partner_id = self._get_or_create_partner(partner_name, partner_email)
-        # obtener información del alias en base al alias_name
-        alias = self.mail_alias.search(
-            domains = [
-                ['alias_name','=', alias_name],
-                ['alias_domain', '=', alias_domain]
-            ]
-        )
-        if not alias:
-            raise ApiException('No es posible recuperar la información del equipo. Valide que el alias del email %(team_email)s exista.' % {'team_email': team_email})
         # obtener información del equipo
-        team = self.helpdesk_team.search(domains = [['alias_id', '=', alias[0]]])
+        team = self.helpdesk_team.search(domains = [['id', '=', team_id]])
         if not team:
-            raise ApiException('No es posible recuperar la información del equipo. Valide que el equipo del email %(team_email)s exista.' % {'team_email': team_email})
+            raise ApiException('No es posible recuperar la información del equipo. Valide que el equipo del ID %(team_id)s exista.' % {'team_id': team_id})
         # armar estructura con los datos a enviar del ticket
         ticket_data = {
             'name': f'[{topic}] - {subject}',
