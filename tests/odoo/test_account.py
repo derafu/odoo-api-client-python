@@ -1,3 +1,8 @@
+#
+# Odoo: Cliente de API en Python - Pruebas Unitarias.
+# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
+#
+
 import unittest
 from os import getenv
 from odoo_api_client import ApiException
@@ -7,7 +12,7 @@ class TestAccountMove(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.verbose = bool(int(getenv('TEST_ODOO_VERBOSE', 0)))
+        cls.verbose = bool(int(getenv('TEST_VERBOSE', 0)))
         cls.client = AccountMove()
 
     def test_get_account_move(self):

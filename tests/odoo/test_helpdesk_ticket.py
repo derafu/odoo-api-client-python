@@ -1,3 +1,8 @@
+#
+# Odoo: Cliente de API en Python - Pruebas Unitarias.
+# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
+#
+
 import unittest
 import base64
 from os import getenv
@@ -8,7 +13,7 @@ class TestAccountMove(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.verbose = bool(int(getenv('TEST_ODOO_VERBOSE', 0)))
+        cls.verbose = bool(int(getenv('TEST_VERBOSE', 0)))
         cls.client = HelpdeskTicket()
 
     def test_create_helpdesk_ticket(self):
@@ -24,8 +29,8 @@ class TestAccountMove(unittest.TestCase):
             # Datos del ticket
             partner_name = '[TEST] - Nicolás'
             topic = '[TEST] - Soporte con la plataforma'
-            subject = '[TEST] -Error en el archivo'
-            message = '[TEST] -Hay un error en el API Client'
+            subject = '[TEST] - Error en el archivo'
+            message = '[TEST] - Hay un error en el API Client'
             contenido_archivo = 'Este es un ejemplo de texto para el archivo adjunto.'
             contenido_archivo_codificado = base64.b64encode(contenido_archivo.encode())
             attachments = [{

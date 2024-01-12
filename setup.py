@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
-
-"""
-Odoo: Cliente de API en Python
-Copyright (C) SASCO SpA (https://www.sasco.cl)
-"""
+#
+# Odoo: Cliente de API en Python.
+# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
+#
 
 # Always prefer setuptools over distutils
 from setuptools import setup, find_packages
@@ -31,8 +29,8 @@ setup(
     url='https://github.com/sascocl/odoo-api-client-python',
 
     # Author details
-    author='Nicolás Contreras Becerra (SASCO SpA)',
-    author_email='nicolas@sasco.cl',
+    author='Dinn Odoo',
+    author_email='dev@dinnodoo.com',
 
     # Choose your license
     license='Custom License',
@@ -66,6 +64,6 @@ setup(
     packages=find_packages(exclude=['contrib', 'docs', 'tests']),
 
     # List run-time dependencies here
-    install_requires=['requests', 'datetime'],
+    install_requires=['requests'],
 
 )

@@ -1,3 +1,8 @@
+#
+# Odoo: Cliente de API en Python.
+# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
+#
+
 from ... import ApiBase
 from ... import ApiException
 from .order_line import SaleOrderLine
@@ -5,8 +10,6 @@ from ..res.partner import ResPartner
 from ..res.company import ResCompany
 from ..product.template import ProductTemplate
 from ..mail.message import MailMessage
-
-
 
 class SaleOrder(ApiBase):
     """
