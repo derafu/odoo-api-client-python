@@ -114,5 +114,5 @@ class SaleOrder(ApiBase):
             domains_sale_line = [['id', '=', transaction_id], ['state', '=', 'done']]
             transaction = self.payment_transaction.search_read(domains_sale_line)
             if transaction:
-                sale['transactions'].append(transaction)
+                sale['transactions'].append(transaction[0])
         return sale
