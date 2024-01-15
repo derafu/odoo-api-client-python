@@ -10,6 +10,7 @@ from ..res.partner import ResPartner
 from ..res.company import ResCompany
 from ..product.template import ProductTemplate
 from ..mail.message import MailMessage
+from ..payment.transaction import PaymentTransaction
 
 class SaleOrder(ApiBase):
     """
@@ -57,6 +58,12 @@ class SaleOrder(ApiBase):
             self._mail_message = MailMessage(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._mail_message
 
+    @property
+    def payment_transaction(self):
+        if not hasattr(self, '_payment_transaction'):
+            self._payment_transaction = PaymentTransaction(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
+        return self._payment_transaction
+
     # sección de métodos personalizado de la clase
     def get_sale_order(self, sale_id, action_data_sale = {}, action_data_sale_line = {}, action_data_product = {}, action_data_company = {}):
         """
@@ -101,4 +108,10 @@ class SaleOrder(ApiBase):
             company = self.res_company.read([sale['company_id'][0]], action_data = action_data_company)
             if company:
                 sale['company'] = company[0]
+        sale['transactions'] = []
+        # agregar información de pagos
+        for transaction_id in sale['transaction_ids']:
+            transaction = self.payment_transaction.read([transaction_id])
+            if transaction:
+                sale['transactions'].append(transaction)
         return sale
