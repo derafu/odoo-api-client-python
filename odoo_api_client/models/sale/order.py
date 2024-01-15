@@ -111,7 +111,8 @@ class SaleOrder(ApiBase):
         sale['transactions'] = []
         # agregar información de pagos
         for transaction_id in sale['transaction_ids']:
-            transaction = self.payment_transaction.read([transaction_id])
+            domains_sale_line = [['id', '=', transaction_id], ['state', '=', 'done']]
+            transaction = self.payment_transaction.search_read(domains_sale_line)
             if transaction:
                 sale['transactions'].append(transaction)
         return sale
