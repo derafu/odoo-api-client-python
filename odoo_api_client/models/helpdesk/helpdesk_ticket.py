@@ -8,6 +8,7 @@ from ... import ApiException
 from .helpdesk_team import HelpdeskTeam
 from ..res.partner import ResPartner
 from ..mail.alias import MailAlias
+from ..mail.followers import MailFollowers
 from ..ir.attachment import IrAttachment
 
 class HelpdeskTicket(ApiBase):
@@ -19,6 +20,8 @@ class HelpdeskTicket(ApiBase):
 
     Las propiedades `res_partner`, `helpdesk_team`, `mail_alias`, y `ir_attachment` permiten acceder
     a instancias relacionadas con clientes, equipos de soporte, alias de correo y adjuntos, respectivamente.
+
+    Adicionalmente, la propiedad `mail_followers` facilita la gestión de seguidores para los tickets, permitiendo agregar o remover seguidores según sea necesario.
 
     :param str api_host: Host de la API. Se obtiene de la clase base.
     :param str api_database: Base de datos de la API. Se obtiene de la clase base.
@@ -52,6 +55,12 @@ class HelpdeskTicket(ApiBase):
             self._ir_attachment = IrAttachment(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._ir_attachment
 
+    @property
+    def mail_followers(self):
+        if not hasattr(self, '_mail_followers'):
+            self._mail_followers = MailFollowers(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
+        return self._mail_followers
+
     def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, attachments = [], extra_data = None):
         """
         Crea un nuevo ticket de soporte técnico en Odoo.
@@ -83,10 +92,6 @@ class HelpdeskTicket(ApiBase):
             **extra_data
         }
         ticket_id = self.create(action_data = [ticket_data])
-        # obtener el ticket creado
-        ticket = self.read(domains = [ticket_id])
-        if not ticket:
-            raise ApiException('Error al leer el ticket creado con ID %(ticket_id)s' % {'ticket_id': ticket_id})
         for attachment in attachments:
             file = {
                 'name': attachment['file_name'],
@@ -96,6 +101,13 @@ class HelpdeskTicket(ApiBase):
                 'res_id': ticket_id
             }
             self.ir_attachment.create(action_data = [file])
+        # obtener el ticket creado
+        ticket = self.read(domains = [ticket_id])
+        if not ticket:
+            raise ApiException('Error al leer el ticket creado con ID %(ticket_id)s' % {'ticket_id': ticket_id})
+        # remover seguidores del ticket
+        if not ticket['create_uid']:
+            self.mail_followers.remove_follower_from_record(self.model, ticket_id, ticket['create_uid'][0])
         # retonar la información del ticket
         return ticket[0]
 
