@@ -106,7 +106,7 @@ class HelpdeskTicket(ApiBase):
         if not ticket:
             raise ApiException('Error al leer el ticket creado con ID %(ticket_id)s' % {'ticket_id': ticket_id})
         # remover seguidores del ticket
-        self.mail_followers.remove_follower_from_record(self.model, ticket_id, ticket[0]['create_uid'])
+        self.mail_followers.remove_follower_from_record(self.model, ticket_id, ticket[0]['create_uid'][0])
         # retonar la información del ticket
         return ticket[0]
 
