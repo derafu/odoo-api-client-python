@@ -35,11 +35,9 @@ class MailFollowers(ApiBase):
         :return: True si el seguidor fue removido con éxito, False de lo contrario.
         """
         follower_record = self.search([
-            [
-                ['res_model', '=', res_model],
-                ['res_id', '=', res_id],
-                ['partner_id', '=', partner_id]
-            ]
+            ['res_model', '=', res_model],
+            ['res_id', '=', res_id],
+            ['partner_id', '=', partner_id]
         ])
         # Si se encontró el seguidor, eliminarlo
         if follower_record:

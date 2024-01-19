@@ -61,7 +61,7 @@ class HelpdeskTicket(ApiBase):
             self._mail_followers = MailFollowers(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._mail_followers
 
-    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, attachments = [], extra_data = None):
+    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, email_api_user, attachments = [], extra_data = None):
         """
         Crea un nuevo ticket de soporte técnico en Odoo.
 
@@ -106,7 +106,8 @@ class HelpdeskTicket(ApiBase):
         if not ticket:
             raise ApiException('Error al leer el ticket creado con ID %(ticket_id)s' % {'ticket_id': ticket_id})
         # remover seguidores del ticket
-        self.mail_followers.remove_follower_from_record(self.model, ticket_id, ticket[0]['create_uid'][0])
+        partner_followers = self.res_partner.search(domains = [['email', '=', email_api_user]])
+        self.mail_followers.remove_follower_from_record(self.model, ticket_id, partner_followers[0])
         # retonar la información del ticket
         return ticket[0]
 
