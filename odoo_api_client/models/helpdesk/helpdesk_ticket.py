@@ -21,8 +21,6 @@ class HelpdeskTicket(ApiBase):
     Las propiedades `res_partner`, `helpdesk_team`, `mail_alias`, y `ir_attachment` permiten acceder
     a instancias relacionadas con clientes, equipos de soporte, alias de correo y adjuntos, respectivamente.
 
-    Adicionalmente, la propiedad `mail_followers` facilita la gestión de seguidores para los tickets, permitiendo agregar o remover seguidores según sea necesario.
-
     :param str api_host: Host de la API. Se obtiene de la clase base.
     :param str api_database: Base de datos de la API. Se obtiene de la clase base.
     :param str api_user: Usuario de la API. Se obtiene de la clase base.
@@ -54,12 +52,6 @@ class HelpdeskTicket(ApiBase):
         if not hasattr(self, '_ir_attachment'):
             self._ir_attachment = IrAttachment(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._ir_attachment
-
-    @property
-    def mail_followers(self):
-        if not hasattr(self, '_mail_followers'):
-            self._mail_followers = MailFollowers(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
-        return self._mail_followers
 
     def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, attachments = [], extra_data = None):
         """
