@@ -55,7 +55,7 @@ class MailFollowers(ApiBase):
         ])
         # Si se encontró el seguidor, eliminarlo
         if follower_record:
-            self.unlink(domains = [follower_record])
+            self.unlink(domains = follower_record)
             return True
         return False
 
@@ -93,9 +93,9 @@ class MailFollowers(ApiBase):
         """
         users_removed = []
         for user_id in users_id:
-            user = self.res_user.read(domains = [[user_id], ['id', 'name', 'partner_id']])
+            user = self.res_user.read(domains = [user_id], action_data = {'fields': ['id', 'name', 'partner_id']})
             user = user[0]
-            removed = self.remove_follower_from_record(res_model, res_id, user['partner_id'])
+            removed = self.remove_follower_from_record(res_model, res_id, user['partner_id'][0])
             if removed:
                 users_removed.append(user)
         return users_removed
@@ -113,7 +113,7 @@ class MailFollowers(ApiBase):
         """
         partner_removed = []
         for partner_id in partners_id:
-            partner = self.res_partner.read(domains = [[partner_id], ['id', 'name']])
+            partner = self.res_partner.read(domains = [partner_id], action_data = {'fields': ['id', 'name']})
             partner = partner[0]
             removed = self.remove_follower_from_record(res_model, res_id, partner['id'])
             if removed:
