@@ -85,7 +85,7 @@ class HelpdeskTicket(ApiBase):
             raise ApiException('No es posible recuperar la información del equipo. Valide que el equipo del ID %(team_id)s exista.' % {'team_id': team_id})
         # armar estructura con los datos a enviar del ticket
         ticket_data = {
-            'name': f'[{topic}] - {subject}',
+            'name': subject,
             'description': message,
             'team_id': team[0],
             'partner_id': partner_id,
