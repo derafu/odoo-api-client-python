@@ -104,7 +104,7 @@ class AccountMove(ApiBase):
         account = account[0]
 
         # Obtener el detalle del documento
-        domains_account_line = [['account_id', '=', account['id']]]
+        domains_account_line = [['move_id', '=', account['id']]]
         account['lines'] = self.account_move_line.search_read(domains_account_line, action_data = action_data_account_line)
 
         # obtener información del producto
