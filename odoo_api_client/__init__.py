@@ -97,8 +97,8 @@ class ApiClient:
         try:
             common = xmlrpc.client.ServerProxy(f'{self.api_host}/xmlrpc/2/common')
             return common.authenticate(self.api_database, self.api_user, self.api_password, {})
-        except ApiException as e:
-            raise ApiException(f'Error al obtener UID: {e}')
+        except xmlrpc.client.ProtocolError as e:
+            raise ApiException(f"Error de protocolo al realizar la solicitud XML-RPC: {str(e)}")
 
     def client_execute_kw(self, model, action, domains = [], action_data = {}):
         """
@@ -129,6 +129,11 @@ class ApiClient:
                 return self._api_xmlrpc.execute_kw(self.api_database, self.api_uid, self.api_password, model, action, parameters, action_data)
         except xmlrpc.client.Fault as e:
             raise ApiException(f'Error al ejecutar la petición al modelo {model}. Código de error {e.faultCode}. Error {e.faultString}')
+        except ValueError as e:
+            raise ApiException(f'Error al ejecutar la petición al modelo {model}. Error: {str(e)}')
+        except xmlrpc.client.ProtocolError as e:
+            raise ApiException(f"Error de protocolo al realizar la solicitud XML-RPC: {str(e)}")
+
 
 class ApiException(Exception):
     """
