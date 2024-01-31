@@ -119,6 +119,8 @@ class ApiClient:
         try:
             if action == 'create':
                 return self._api_xmlrpc.execute_kw(self.api_database, self.api_uid, self.api_password, model, action, action_data)
+            elif action == 'create_context':
+                return self._api_xmlrpc.execute_kw(self.api_database, self.api_uid, self.api_password, model, 'create', domains, action_data)
             else:
                 if len(domains) == 0:
                     raise ApiException("El argumento 'domains' no debe ser una lista vacía.")
