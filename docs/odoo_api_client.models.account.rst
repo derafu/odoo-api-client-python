@@ -20,6 +20,14 @@ odoo\_api\_client.models.account.move\_line module
    :undoc-members:
    :show-inheritance:
 
+odoo\_api\_client.models.account.move\_send module
+--------------------------------------------------
+
+.. automodule:: odoo_api_client.models.account.move_send
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 odoo\_api\_client.models.account.payment module
 -----------------------------------------------
 

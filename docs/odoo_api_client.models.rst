@@ -13,6 +13,7 @@ Subpackages
    odoo_api_client.models.l10n_cl
    odoo_api_client.models.l10n_latam
    odoo_api_client.models.mail
+   odoo_api_client.models.payment
    odoo_api_client.models.product
    odoo_api_client.models.res
    odoo_api_client.models.sale
