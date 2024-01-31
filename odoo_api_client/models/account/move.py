@@ -85,12 +85,6 @@ class AccountMove(ApiBase):
             self._mail_message = MailMessage(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._mail_message
 
-    @property
-    def account_move_send(self):
-        if not hasattr(self, '_account_move_send'):
-            self._account_move_send = AccountMoveSend(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
-        return self._account_move_send
-
     # sección de métodos personalizado de la clase
     def get_account_move(self, account_id, action_data_account = {}, action_data_account_line = {}, action_data_product = {}, action_data_company = {}, action_data_payment = {}):
         """
