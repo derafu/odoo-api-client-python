@@ -99,6 +99,8 @@ class ApiClient:
             return common.authenticate(self.api_database, self.api_user, self.api_password, {})
         except xmlrpc.client.ProtocolError as e:
             raise ApiException(f"Error de protocolo al realizar la solicitud XML-RPC: {str(e)}")
+        except xmlrpc.client.Fault as e:
+            raise ApiException(f"Error de protocolo al realizar la solicitud XML-RPC: {str(e)}")
 
     def client_execute_kw(self, model, action, domains = [], action_data = {}):
         """
