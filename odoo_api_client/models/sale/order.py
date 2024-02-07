@@ -105,7 +105,8 @@ class SaleOrder(ApiBase):
             if line['tax_id'] != False and len(line['tax_id']) != 0:
                 for tax_id in line['tax_id']:
                     tax = self.account_tax.read([tax_id])
-                    line['taxes'].append(tax)
+                    if tax:
+                        line['taxes'].append(tax[0])
 
         # Agrega información del cliente
         if 'partner_id' in sale and sale['partner_id']:

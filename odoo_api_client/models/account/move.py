@@ -119,7 +119,8 @@ class AccountMove(ApiBase):
             if line['tax_ids'] != False and len(line['tax_ids']) != 0:
                 for tax_id in line['tax_ids']:
                     tax = self.account_tax.read([tax_id])
-                    line['taxes'].append(tax)
+                    if tax:
+                        line['taxes'].append(tax[0])
 
         # Agregar información del cliente
         if 'partner_id' in account and account['partner_id']:
