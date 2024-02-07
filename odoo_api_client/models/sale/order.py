@@ -6,6 +6,7 @@
 from ... import ApiBase
 from ... import ApiException
 from .order_line import SaleOrderLine
+from ..account.tax import AccountTax
 from ..res.partner import ResPartner
 from ..res.company import ResCompany
 from ..product.template import ProductTemplate
@@ -39,6 +40,12 @@ class SaleOrder(ApiBase):
         if not hasattr(self, '_res_company'):
             self._res_company = ResCompany(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
         return self._res_company
+
+    @property
+    def account_tax(self):
+        if not hasattr(self, '_account_tax'):
+            self._account_tax = AccountTax(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
+        return self._account_tax
 
     @property
     def product_template(self):
@@ -94,6 +101,11 @@ class SaleOrder(ApiBase):
                 line['product'] = {}
                 if product:
                     line['product'] = product[0]
+            if line['tax_id'] != False and len(line['tax_id']) != 0:
+                line['taxes'] = []
+                for tax_id in line['tax_id']:
+                    tax = self.account_tax.read([tax_id])
+                    line['taxes'].append(tax)
 
         # Agrega información del cliente
         if 'partner_id' in sale and sale['partner_id']:
