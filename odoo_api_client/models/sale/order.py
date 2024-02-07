@@ -101,8 +101,8 @@ class SaleOrder(ApiBase):
                 line['product'] = {}
                 if product:
                     line['product'] = product[0]
+            line['taxes'] = []
             if line['tax_id'] != False and len(line['tax_id']) != 0:
-                line['taxes'] = []
                 for tax_id in line['tax_id']:
                     tax = self.account_tax.read([tax_id])
                     line['taxes'].append(tax)

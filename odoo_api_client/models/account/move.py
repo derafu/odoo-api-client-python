@@ -115,8 +115,8 @@ class AccountMove(ApiBase):
                 line['product'] = {}
                 if len(product) != 0:
                     line['product'] = product[0]
+            line['taxes'] = []
             if line['tax_ids'] != False and len(line['tax_ids']) != 0:
-                line['taxes'] = []
                 for tax_id in line['tax_ids']:
                     tax = self.account_tax.read([tax_id])
                     line['taxes'].append(tax)
