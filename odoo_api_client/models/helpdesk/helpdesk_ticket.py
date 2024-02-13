@@ -83,6 +83,8 @@ class HelpdeskTicket(ApiBase):
             'partner_id': partner_id,
             **extra_data
         }
+        if 'tag_ids' not in ticket_data:
+            ticket_data['tag_ids'] =  [topic]
         ticket_id = self.create(action_data = [ticket_data])
         for attachment in attachments:
             file = {

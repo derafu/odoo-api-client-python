@@ -10,7 +10,7 @@ import sys
 import unittest
 
 # Modificar directorio para incluir el repositorio al PATH de Python y se
-# encuentre el módulo de apigatewaycl sin tener que instalarlo
+# encuentre el módulo de odoo sin tener que instalarlo
 app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, app_dir)
 
