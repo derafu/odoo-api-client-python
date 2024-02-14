@@ -158,14 +158,22 @@ class ApiException(Exception):
 
     def __str__(self):
         """
-        Devuelve una representación en forma de cadena de la excepción.
+        Devuelve una representación en cadena del error, proporcionando un contexto claro
+        del problema ocurrido. Esta representación incluye el prefijo "[Odoo]",
+        seguido del código de error si está presente, y el mensaje de error.
 
-        :return: Representación en cadena de la excepción.
-        :rtype: str
+        Si se especifica un código de error, el formato será:
+        "[Odoo] Error {code}: {message}"
+
+        Si no se especifica un código de error, el formato será:
+        "[Odoo] {message}"
+
+        :return: Una cadena que representa el error de una manera clara y concisa.
         """
         if self.code is not None:
-            return f'{self.message} (Código de error: {self.code})'
-        return self.message
+            return f"[Odoo] Error {self.code}: {self.message}"
+        else:
+            return f"[Odoo] {self.message}"
 
 class ApiBase(ABC):
     """
