@@ -154,7 +154,7 @@ class ApiException(Exception):
         self.message = message
         self.code = code
         self.params = params
-        super().__init__(message, code, params)
+        super().__init__(message)
 
     def __str__(self):
         """
