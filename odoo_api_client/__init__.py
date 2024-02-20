@@ -6,6 +6,7 @@
 from abc import ABC
 from os import getenv
 import xmlrpc.client
+import time
 
 class ApiClient:
     """
@@ -114,6 +115,8 @@ class ApiClient:
         :rtype: Varies
         :raises ApiException: Si los argumentos no son válidos o si hay un error en la ejecución.
         """
+        #tiempo de espera para evitar error 429
+        time.sleep(2)
         if not isinstance(model, str) or not isinstance(action, str) or not isinstance(domains, list):
             raise ApiException("Los argumentos 'model', 'action' y 'domains' deben ser de tipo str, str y list respectivamente.")
         if action_data is not None and not (isinstance(action_data, dict) or isinstance(action_data, list)):
@@ -132,7 +135,7 @@ class ApiClient:
                     return self._api_xmlrpc.execute_kw(self.api_database, self.api_uid, self.api_password, model, action, parameters)
                 return self._api_xmlrpc.execute_kw(self.api_database, self.api_uid, self.api_password, model, action, parameters, action_data)
         except xmlrpc.client.Fault as e:
-            raise ApiException(f'Error al ejecutar la petición al modelo {model}. Código de error {e.faultCode}. Error {e.faultString}')
+            raise ApiException(f'Error al ejecutar la petición al modelo {model}. Código de error {e.faultCode}. Error {e.faultString}', code = e.faultCode)
         except ValueError as e:
             raise ApiException(f'Error al ejecutar la petición al modelo {model}. Error: {str(e)}')
         except xmlrpc.client.ProtocolError as e:
