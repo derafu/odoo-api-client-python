@@ -218,7 +218,8 @@ class MailingSubscription(ApiBase):
             defecto es False (solo muestra suscripciones activas).
         :return: Lista de diccionarios con información de las
             suscripciones. Cada diccionario contiene:
-            'subscription_id', 'list_id', 'list_name', 'opt_out'.
+            'subscription_id', 'list_id', 'list_name', 'opt_out',
+            'subscribed_at', 'unsubscribed_at'.
             Retorna lista vacía si no se encuentra el contacto o no
             tiene suscripciones.
         :rtype: list
@@ -239,7 +240,13 @@ class MailingSubscription(ApiBase):
             domain.append(['opt_out', '=', False])
         # Obtener las suscripciones con información de la lista.
         subscriptions = self.search_read(domain, action_data={
-            'fields': ['id', 'list_id', 'opt_out']
+            'fields': [
+                'id',
+                'list_id',
+                'opt_out',
+                'create_date',
+                'opt_out_datetime'
+            ]
         })
         # Formatear el resultado.
         result = []
@@ -248,6 +255,8 @@ class MailingSubscription(ApiBase):
                 'subscription_id': sub['id'],
                 'list_id': sub['list_id'][0],
                 'list_name': sub['list_id'][1],
-                'opt_out': sub.get('opt_out', False)
+                'opt_out': sub.get('opt_out', False),
+                'subscribed_at': sub.get('create_date', None),
+                'unsubscribed_at': sub.get('opt_out_datetime', None)
             })
         return result
