@@ -23,7 +23,7 @@ setup(
     name='odoo_api_client',
 
     # Versions should comply with PEP440
-    version='3.0.1',
+    version='3.1.0',
 
     description=(
         'Cliente para realizar la integración con los servicios '

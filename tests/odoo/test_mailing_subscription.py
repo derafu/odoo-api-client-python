@@ -70,7 +70,7 @@ class TestMailingSubscription(unittest.TestCase):
             self.client.add_to_mailing(
                 name,
                 contact_email,
-                list_id
+                int(list_id)
             )
             # Imprime un mensaje de éxito si se activó el modo verboso.
             if self.verbose:
@@ -137,7 +137,7 @@ class TestMailingSubscription(unittest.TestCase):
                 # Con motivo de exclusión (por nombre).
                 result = self.client.remove_from_mailing(
                     contact_email,
-                    list_id,
+                    int(list_id),
                     opt_out=True,
                     opt_out_reason=reason_name
                 )
@@ -146,7 +146,7 @@ class TestMailingSubscription(unittest.TestCase):
                 # Con motivo de exclusión (por ID).
                 result = self.client.remove_from_mailing(
                     contact_email,
-                    list_id,
+                    int(list_id),
                     opt_out=True,
                     opt_out_reason=int(reason_id)
                 )
@@ -155,7 +155,7 @@ class TestMailingSubscription(unittest.TestCase):
                 # Sin motivo de exclusión.
                 result = self.client.remove_from_mailing(
                     contact_email,
-                    list_id,
+                    int(list_id),
                     opt_out=True
                 )
                 reason_info = None
@@ -239,5 +239,66 @@ class TestMailingSubscription(unittest.TestCase):
                     '(incluyendo opt-out): %d' % len(all_subscriptions)
                 )
         except ApiException as e:
+            # Falla la prueba si ocurre una excepción de la API.
+            self.fail(f'ApiException: {e}')
+
+    def test_reactivate_subscription(self):
+        """
+        Prueba para reactivar una suscripción desactivada.
+
+        Esta prueba verifica que se pueda reactivar correctamente una
+        suscripción que previamente fue marcada como opt_out. Si el
+        correo del contacto o el ID de la lista no están especificados
+        en las variables de entorno, la prueba se detiene con un
+        mensaje de aviso.
+
+        La prueba captura cualquier `ApiException` lanzada durante la
+        ejecución y falla en caso de que ocurra una excepción.
+        """
+        contact_email = getenv(
+            'TEST_ODOO_MAILING_CONTACT_EMAIL',
+            ''
+        ).strip()
+        list_id = getenv(
+            'TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID',
+            ''
+        ).strip()
+        # Verifica si se proporcionaron las variables de entorno.
+        if contact_email == '':
+            print(
+                'test_reactivate_subscription(): no se espicificó '
+                'TEST_ODOO_MAILING_CONTACT_EMAIL.'
+            )
+            return
+        if list_id == '':
+            print(
+                'test_reactivate_subscription(): no se espicificó '
+                'TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID.'
+            )
+            return
+        try:
+            # Reactiva la suscripción del contacto a la lista.
+            result = self.client.reactivate_subscription(
+                contact_email,
+                int(list_id)
+            )
+            # Verifica que la operación fue exitosa.
+            self.assertTrue(
+                result,
+                'La reactivación debería retornar True'
+            )
+            # Imprime un mensaje de éxito si se activó el modo verbose.
+            if self.verbose:
+                print(
+                    'test_reactivate_subscription() '
+                    'Suscripción reactivada exitosamente'
+                )
+        except ApiException as e:
+            # Si hay una excepción, imprimir el mensaje en verbose.
+            if self.verbose:
+                print(
+                    'test_reactivate_subscription() '
+                    f'Error: {e.message}'
+                )
             # Falla la prueba si ocurre una excepción de la API.
             self.fail(f'ApiException: {e}')
