@@ -28,7 +28,7 @@ class CustomTestResult(unittest.TextTestResult):
         test: unittest.case.TestCase,
         err: Any
     ) -> None:
-        exception_type, value, traceback = err
+        exception_type, value, _ = err
         if exception_type is AssertionError:
             self.stream.writeln(f"\nFAIL: {test.id()}")
             self.stream.writeln(f"Assertion Error: {value}")
