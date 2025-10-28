@@ -256,6 +256,43 @@ class MailingSubscription(ApiBase):
         self.write(subscription_ids, update_data)
         return True
 
+    def is_subscription_active(self, email: str, list_id: int) -> bool:
+        """
+        Verifica si un contacto tiene una suscripción activa en una lista.
+
+        Este método busca el contacto por su correo electrónico y verifica
+        si tiene una suscripción activa (no marcada como opt_out) en la
+        lista especificada.
+
+        :param str email: Correo electrónico del contacto a verificar.
+        :param int list_id: ID de la lista de correo a verificar.
+        :return: True si el contacto existe, tiene una suscripción en la
+            lista y está activa (opt_out=False). False en caso contrario
+            (contacto no existe, no tiene suscripción, o está inactiva).
+        :rtype: bool
+        """
+        # Buscar el contacto por su correo electrónico.
+        contacts = self.mailing_contact.search_read(
+            [['email', '=', email]], action_data={'fields': ['id']}
+        )
+        # Si no existe el contacto, retornar False.
+        if len(contacts) == 0:
+            return False
+        # Buscar la suscripción del contacto a la lista.
+        contact_id = int(contacts[0]['id'])
+        subscriptions = self.search_read(
+            [
+                ['list_id', '=', int(list_id)],
+                ['contact_id', '=', contact_id],
+            ],
+            action_data={'fields': ['id', 'opt_out']},
+        )
+        # Si no existe la suscripción, retornar False.
+        if len(subscriptions) == 0:
+            return False
+        # Verificar si la suscripción está activa (opt_out=False).
+        return not subscriptions[0].get('opt_out', False)
+
     def get_subscriptions_by_email(
         self, email: str, include_opted_out: bool = False
     ) -> list:

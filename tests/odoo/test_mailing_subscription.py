@@ -242,6 +242,63 @@ class TestMailingSubscription(unittest.TestCase):
             # Falla la prueba si ocurre una excepción de la API.
             self.fail(f'ApiException: {e}')
 
+    def test_is_subscription_active(self):
+        """
+        Prueba para verificar si una suscripción está activa.
+
+        Esta prueba verifica que se pueda comprobar correctamente si un
+        contacto tiene una suscripción activa en una lista de mailing
+        específica. Si el correo del contacto o el ID de la lista no
+        están especificados en las variables de entorno, la prueba se
+        detiene con un mensaje de aviso.
+
+        La prueba captura cualquier `ApiException` lanzada durante la
+        ejecución y falla en caso de que ocurra una excepción.
+        """
+        contact_email = getenv(
+            'TEST_ODOO_MAILING_CONTACT_EMAIL',
+            ''
+        ).strip()
+        list_id = getenv(
+            'TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID',
+            ''
+        ).strip()
+        # Verifica si se proporcionaron las variables de entorno.
+        if contact_email == '':
+            print(
+                'test_is_subscription_active(): no se espicificó '
+                'TEST_ODOO_MAILING_CONTACT_EMAIL.'
+            )
+            return
+        if list_id == '':
+            print(
+                'test_is_subscription_active(): no se espicificó '
+                'TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID.'
+            )
+            return
+        try:
+            # Verifica si la suscripción está activa.
+            is_active = self.client.is_subscription_active(
+                contact_email,
+                int(list_id)
+            )
+            # Verifica que el resultado sea un booleano.
+            self.assertIsInstance(
+                is_active,
+                bool,
+                'El resultado debe ser un booleano'
+            )
+            # Imprime información si se activó el modo verbose.
+            if self.verbose:
+                status = 'activa' if is_active else 'inactiva o no existe'
+                print(
+                    'test_is_subscription_active() '
+                    'La suscripción está: %s' % status
+                )
+        except ApiException as e:
+            # Falla la prueba si ocurre una excepción de la API.
+            self.fail(f'ApiException: {e}')
+
     def test_reactivate_subscription(self):
         """
         Prueba para reactivar una suscripción desactivada.
