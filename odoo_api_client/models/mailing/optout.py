@@ -31,7 +31,7 @@ class MailingSubscriptionOptout(ApiBase):
         clase base.
     """
 
-    model = "mailing.subscription.optout"
+    model = 'mailing.subscription.optout'
 
     def get_all_reasons(self) -> list:
         """
@@ -43,8 +43,8 @@ class MailingSubscriptionOptout(ApiBase):
         """
         # Usar búsqueda de IDs mayores a 0 para obtener todos.
         reasons = self.search_read(
-            [["id", ">", 0]],
-            action_data={"fields": ["id", "name"], "order": "sequence, id"},
+            [['id', '>', 0]],
+            action_data={'fields': ['id', 'name'], 'order': 'sequence, id'},
         )
         return reasons
 
@@ -58,6 +58,6 @@ class MailingSubscriptionOptout(ApiBase):
         :rtype: list
         """
         reasons = self.search_read(
-            [["name", "ilike", name]], action_data={"fields": ["id", "name"]}
+            [['name', 'ilike', name]], action_data={'fields': ['id', 'name']}
         )
         return reasons

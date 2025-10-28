@@ -34,7 +34,7 @@ class MailingSubscription(ApiBase):
         clase base.
     """
 
-    model = "mailing.subscription"
+    model = 'mailing.subscription'
 
     @property
     def mailing_contact(self):
@@ -47,7 +47,7 @@ class MailingSubscription(ApiBase):
             contactos.
         :rtype: MailingContact
         """
-        if not hasattr(self, "_mailing_contact"):
+        if not hasattr(self, '_mailing_contact'):
             self._mailing_contact = MailingContact(
                 self.client.api_host,
                 self.client.api_database,
@@ -67,7 +67,7 @@ class MailingSubscription(ApiBase):
             los motivos de exclusión.
         :rtype: MailingSubscriptionOptout
         """
-        if not hasattr(self, "_optout_reasons"):
+        if not hasattr(self, '_optout_reasons'):
             self._optout_reasons = MailingSubscriptionOptout(
                 self.client.api_host,
                 self.client.api_database,
@@ -97,34 +97,34 @@ class MailingSubscription(ApiBase):
             contacto.
         """
         # Crear o buscar contacto en `mailing.contact`.
-        contact_data = {"name": name, "email": email}
+        contact_data = {'name': name, 'email': email}
         contacts = []
         if company_name:
-            contact_data["company_name"] = company_name
+            contact_data['company_name'] = company_name
         # Buscar el contacto por su correo electrónico.
         contacts = self.mailing_contact.search_read(
-            [["email", "=", contact_data["email"]]],
+            [['email', '=', contact_data['email']]],
             action_data={
-                "fields": [
-                    "id",
+                'fields': [
+                    'id',
                 ],
             },
         )
         # Si no existe, se crea.
         if len(contacts) == 0:
             contacts.append(
-                {"id": self.mailing_contact.create([contact_data])}
+                {'id': self.mailing_contact.create([contact_data])}
             )
         # Crear la suscripción si no existe.
         for contact in contacts:
             subscription_data = {
-                "list_id": int(list_id),
-                "contact_id": int(contact["id"]),
+                'list_id': int(list_id),
+                'contact_id': int(contact['id']),
             }
             subscription_ids = self.search(
                 [
-                    ["list_id", "=", subscription_data["list_id"]],
-                    ["contact_id", "=", subscription_data["contact_id"]],
+                    ['list_id', '=', subscription_data['list_id']],
+                    ['contact_id', '=', subscription_data['contact_id']],
                 ]
             )
             if len(subscription_ids) == 0:
@@ -167,28 +167,28 @@ class MailingSubscription(ApiBase):
         """
         # Buscar el contacto por su correo electrónico.
         contacts = self.mailing_contact.search_read(
-            [["email", "=", email]], action_data={"fields": ["id"]}
+            [['email', '=', email]], action_data={'fields': ['id']}
         )
         # Si no existe el contacto, lanzar excepción.
         if len(contacts) == 0:
             raise ApiException(
-                "El correo electrónico no está registrado en nuestro sistema"
+                'El correo electrónico no está registrado en nuestro sistema'
             )
         # Buscar la suscripción del contacto a la lista.
-        contact_id = int(contacts[0]["id"])
+        contact_id = int(contacts[0]['id'])
         subscription_ids = self.search(
-            [["list_id", "=", int(list_id)], ["contact_id", "=", contact_id]]
+            [['list_id', '=', int(list_id)], ['contact_id', '=', contact_id]]
         )
         # Si no existe la suscripción, lanzar excepción.
         if len(subscription_ids) == 0:
             raise ApiException(
-                "Este correo no tiene una suscripción activa en esta lista"
+                'Este correo no tiene una suscripción activa en esta lista'
             )
         # Dar de baja según el parámetro opt_out.
         if opt_out:
             # Preparar datos para actualizar la suscripción.
             update_data = {}
-            update_data["opt_out"] = True
+            update_data['opt_out'] = True
             # Agregar motivo de exclusión si se especifica.
             if opt_out_reason is not None:
                 reason_id = None
@@ -196,13 +196,13 @@ class MailingSubscription(ApiBase):
                 if isinstance(opt_out_reason, str):
                     reasons = self.optout_reasons.find_by_name(opt_out_reason)
                     if reasons:
-                        reason_id = reasons[0]["id"]
+                        reason_id = reasons[0]['id']
                 else:
                     # Si es un número, usarlo directamente.
                     reason_id = int(opt_out_reason)
                 # Agregar el ID del motivo si se encontró.
                 if reason_id is not None:
-                    update_data["opt_out_reason_id"] = reason_id
+                    update_data['opt_out_reason_id'] = reason_id
             # Marcar como opt_out con los datos adicionales.
             self.write(subscription_ids, update_data)
         else:
@@ -229,29 +229,29 @@ class MailingSubscription(ApiBase):
         """
         # Buscar el contacto por su correo electrónico.
         contacts = self.mailing_contact.search_read(
-            [["email", "=", email]], action_data={"fields": ["id", "name"]}
+            [['email', '=', email]], action_data={'fields': ['id', 'name']}
         )
         # Si no existe el contacto, lanzar excepción.
         if len(contacts) == 0:
             raise ApiException(
-                "El correo electrónico no está registrado en nuestro sistema"
+                'El correo electrónico no está registrado en nuestro sistema'
             )
         # Buscar la suscripción del contacto a la lista.
-        contact_id = int(contacts[0]["id"])
+        contact_id = int(contacts[0]['id'])
         subscription_ids = self.search(
-            [["list_id", "=", int(list_id)], ["contact_id", "=", contact_id]]
+            [['list_id', '=', int(list_id)], ['contact_id', '=', contact_id]]
         )
         # Si no existe la suscripción, lanzar excepción.
         if len(subscription_ids) == 0:
             raise ApiException(
-                "Este correo no tiene una suscripción en esta lista. "
-                "Por favor, suscríbete primero."
+                'Este correo no tiene una suscripción en esta lista. '
+                'Por favor, suscríbete primero.'
             )
         # Si existe la suscripción, reactivarla.
         update_data = {
-            "opt_out": False,
-            "opt_out_datetime": False,
-            "opt_out_reason_id": False,
+            'opt_out': False,
+            'opt_out_datetime': False,
+            'opt_out_reason_id': False,
         }
         self.write(subscription_ids, update_data)
         return True
@@ -277,7 +277,10 @@ class MailingSubscription(ApiBase):
         )
         # Si no existe el contacto, retornar False.
         if len(contacts) == 0:
-            return False
+            raise ApiException(
+                'Este correo no tiene una suscripción en esta lista. '
+                'Por favor, suscríbete primero.'
+            )
         # Buscar la suscripción del contacto a la lista.
         contact_id = int(contacts[0]['id'])
         subscriptions = self.search_read(
@@ -289,7 +292,7 @@ class MailingSubscription(ApiBase):
         )
         # Si no existe la suscripción, retornar False.
         if len(subscriptions) == 0:
-            return False
+            raise ApiException('No se encontró la suscripción en esta lista')
         # Verificar si la suscripción está activa (opt_out=False).
         return not subscriptions[0].get('opt_out', False)
 
@@ -317,27 +320,27 @@ class MailingSubscription(ApiBase):
         """
         # Buscar el contacto por su correo electrónico.
         contacts = self.mailing_contact.search_read(
-            [["email", "=", email]], action_data={"fields": ["id"]}
+            [['email', '=', email]], action_data={'fields': ['id']}
         )
         # Si no existe el contacto, retornar lista vacía.
         if len(contacts) == 0:
             return []
         # Buscar todas las suscripciones del contacto.
-        contact_id = int(contacts[0]["id"])
-        domain = [["contact_id", "=", contact_id]]
+        contact_id = int(contacts[0]['id'])
+        domain = [['contact_id', '=', contact_id]]
         # Si no se incluyen opt_out, filtrar solo activos.
         if not include_opted_out:
-            domain.append(["opt_out", "=", False])
+            domain.append(['opt_out', '=', False])
         # Obtener las suscripciones con información de la lista.
         subscriptions = self.search_read(
             domain,
             action_data={
-                "fields": [
-                    "id",
-                    "list_id",
-                    "opt_out",
-                    "create_date",
-                    "opt_out_datetime",
+                'fields': [
+                    'id',
+                    'list_id',
+                    'opt_out',
+                    'create_date',
+                    'opt_out_datetime',
                 ]
             },
         )
@@ -346,12 +349,12 @@ class MailingSubscription(ApiBase):
         for sub in subscriptions:
             result.append(
                 {
-                    "subscription_id": sub["id"],
-                    "list_id": sub["list_id"][0],
-                    "list_name": sub["list_id"][1],
-                    "opt_out": sub.get("opt_out", False),
-                    "subscribed_at": sub.get("create_date", None),
-                    "unsubscribed_at": sub.get("opt_out_datetime", None),
+                    'subscription_id': sub['id'],
+                    'list_id': sub['list_id'][0],
+                    'list_name': sub['list_id'][1],
+                    'opt_out': sub.get('opt_out', False),
+                    'subscribed_at': sub.get('create_date', None),
+                    'unsubscribed_at': sub.get('opt_out_datetime', None),
                 }
             )
         return result
