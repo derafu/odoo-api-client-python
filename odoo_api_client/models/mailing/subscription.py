@@ -296,6 +296,77 @@ class MailingSubscription(ApiBase):
         # Verificar si la suscripción está activa (opt_out=False).
         return not subscriptions[0].get('opt_out', False)
 
+    def get_emails_from_list(
+        self, list_id: int, include_opted_out: bool = False
+    ) -> list:
+        """
+        Obtiene todos los correos electrónicos de una lista de mailing.
+
+        Este método retorna todos los contactos suscritos a una lista
+        específica, con información detallada de cada contacto y su
+        estado de suscripción.
+
+        :param int list_id: ID de la lista de correo de la cual obtener
+            los contactos.
+        :param bool include_opted_out: Si es True, incluye también los
+            contactos con suscripciones marcadas como opt_out (dados de
+            baja). Por defecto es False (solo contactos con suscripción
+            activa).
+        :return: Lista de diccionarios con información de los contactos.
+            Cada diccionario contiene: 'subscription_id', 'contact_id',
+            'name', 'email', 'company_name', 'opt_out', 'subscribed_at',
+            'unsubscribed_at'.
+            Retorna lista vacía si la lista no tiene contactos.
+        :rtype: list
+        """
+        # Construir el dominio de búsqueda.
+        domain = [['list_id', '=', int(list_id)]]
+        # Si no se incluyen opt_out, filtrar solo activos.
+        if not include_opted_out:
+            domain.append(['opt_out', '=', False])
+        # Obtener las suscripciones con información del contacto.
+        subscriptions = self.search_read(
+            domain,
+            action_data={
+                'fields': [
+                    'id',
+                    'contact_id',
+                    'opt_out',
+                    'create_date',
+                    'opt_out_datetime',
+                ]
+            },
+        )
+        # Formatear el resultado.
+        result = []
+        for sub in subscriptions:
+            contact_id = sub['contact_id'][0]
+            # Obtener información adicional del contacto.
+            contact_data = self.mailing_contact.search_read(
+                [['id', '=', contact_id]],
+                action_data={
+                    'fields': ['name', 'email', 'company_name']
+                },
+            )
+            # Si se encontró el contacto, agregarlo al resultado.
+            if contact_data:
+                contact = contact_data[0]
+                result.append(
+                    {
+                        'subscription_id': sub['id'],
+                        'contact_id': contact_id,
+                        'name': contact.get('name', ''),
+                        'email': contact.get('email', ''),
+                        'company_name': contact.get('company_name', ''),
+                        'opt_out': sub.get('opt_out', False),
+                        'subscribed_at': sub.get('create_date', None),
+                        'unsubscribed_at': sub.get(
+                            'opt_out_datetime', None
+                        ),
+                    }
+                )
+        return result
+
     def get_subscriptions_by_email(
         self, email: str, include_opted_out: bool = False
     ) -> list:

@@ -359,3 +359,65 @@ class TestMailingSubscription(unittest.TestCase):
                 )
             # Falla la prueba si ocurre una excepción de la API.
             self.fail(f'ApiException: {e}')
+
+    def test_get_emails_from_list(self):
+        """
+        Prueba para obtener todos los correos de una lista de mailing.
+
+        Esta prueba verifica que se puedan obtener correctamente todos
+        los contactos suscritos a una lista de mailing específica. Si
+        el ID de la lista no está especificado en las variables de
+        entorno, la prueba se detiene con un mensaje de aviso.
+
+        La prueba captura cualquier `ApiException` lanzada durante la
+        ejecución y falla en caso de que ocurra una excepción.
+        """
+        list_id = getenv(
+            'TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID',
+            ''
+        ).strip()
+        # Verifica si se proporcionó la variable de entorno necesaria.
+        if list_id == '':
+            print(
+                'test_get_emails_from_list(): no se espicificó '
+                'TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID.'
+            )
+            return
+        try:
+            # Obtiene los contactos activos de la lista.
+            contacts = self.client.get_emails_from_list(
+                int(list_id),
+                include_opted_out=False
+            )
+            # Verifica que se haya obtenido una lista (puede estar vacía)
+            self.assertIsInstance(
+                contacts,
+                list,
+                'El resultado debe ser una lista'
+            )
+            # Imprime información si se activó el modo verbose.
+            if self.verbose:
+                print(
+                    'test_get_emails_from_list() '
+                    'Contactos activos encontrados: %d' % len(contacts)
+                )
+                for contact in contacts:
+                    print(
+                        '  - Email: %(email)s, '
+                        'Nombre: %(name)s, '
+                        'Opt-out: %(opt_out)s' % contact
+                    )
+            # Obtiene también los contactos con opt_out.
+            all_contacts = self.client.get_emails_from_list(
+                int(list_id),
+                include_opted_out=True
+            )
+            if self.verbose:
+                print(
+                    'test_get_emails_from_list() '
+                    'Total de contactos (incluyendo opt-out): %d' %
+                    len(all_contacts)
+                )
+        except ApiException as e:
+            # Falla la prueba si ocurre una excepción de la API.
+            self.fail(f'ApiException: {e}')
