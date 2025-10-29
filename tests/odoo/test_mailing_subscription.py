@@ -221,11 +221,27 @@ class TestMailingSubscription(unittest.TestCase):
                     'Suscripciones activas encontradas: %d' %
                     len(subscriptions)
                 )
-                for sub in subscriptions:
+                for idx, sub in enumerate(subscriptions, 1):
+                    print('  Suscripción %d:' % idx)
                     print(
-                        '  - Lista ID: %(list_id)d, '
-                        'Nombre: %(list_name)s, '
-                        'Opt-out: %(opt_out)s' % sub
+                        '    - subscription_id: %s' % sub['subscription_id']
+                    )
+                    print('    - list_id: %s' % sub['list_id'])
+                    print('    - list_name: %s' % sub['list_name'])
+                    print('    - opt_out: %s' % sub['opt_out'])
+                    print(
+                        '    - opt_out_reason_id: %s' %
+                        sub['opt_out_reason_id']
+                    )
+                    print(
+                        '    - opt_out_reason_name: %s' %
+                        sub['opt_out_reason_name']
+                    )
+                    print(
+                        '    - subscribed_at: %s' % sub['subscribed_at']
+                    )
+                    print(
+                        '    - unsubscribed_at: %s' % sub['unsubscribed_at']
                     )
             # Obtiene también las suscripciones con opt_out.
             all_subscriptions = self.client.get_subscriptions_by_email(
@@ -238,6 +254,28 @@ class TestMailingSubscription(unittest.TestCase):
                     'Total de suscripciones '
                     '(incluyendo opt-out): %d' % len(all_subscriptions)
                 )
+                for idx, sub in enumerate(all_subscriptions, 1):
+                    print('  Suscripción %d:' % idx)
+                    print(
+                        '    - subscription_id: %s' % sub['subscription_id']
+                    )
+                    print('    - list_id: %s' % sub['list_id'])
+                    print('    - list_name: %s' % sub['list_name'])
+                    print('    - opt_out: %s' % sub['opt_out'])
+                    print(
+                        '    - opt_out_reason_id: %s' %
+                        sub['opt_out_reason_id']
+                    )
+                    print(
+                        '    - opt_out_reason_name: %s' %
+                        sub['opt_out_reason_name']
+                    )
+                    print(
+                        '    - subscribed_at: %s' % sub['subscribed_at']
+                    )
+                    print(
+                        '    - unsubscribed_at: %s' % sub['unsubscribed_at']
+                    )
         except ApiException as e:
             # Falla la prueba si ocurre una excepción de la API.
             self.fail(f'ApiException: {e}')
@@ -401,11 +439,33 @@ class TestMailingSubscription(unittest.TestCase):
                     'test_get_emails_from_list() '
                     'Contactos activos encontrados: %d' % len(contacts)
                 )
-                for contact in contacts:
+                for idx, contact in enumerate(contacts, 1):
+                    print('  Contacto %d:' % idx)
                     print(
-                        '  - Email: %(email)s, '
-                        'Nombre: %(name)s, '
-                        'Opt-out: %(opt_out)s' % contact
+                        '    - subscription_id: %s' %
+                        contact['subscription_id']
+                    )
+                    print('    - contact_id: %s' % contact['contact_id'])
+                    print('    - name: %s' % contact['name'])
+                    print('    - email: %s' % contact['email'])
+                    print(
+                        '    - company_name: %s' % contact['company_name']
+                    )
+                    print('    - opt_out: %s' % contact['opt_out'])
+                    print(
+                        '    - opt_out_reason_id: %s' %
+                        contact['opt_out_reason_id']
+                    )
+                    print(
+                        '    - opt_out_reason_name: %s' %
+                        contact['opt_out_reason_name']
+                    )
+                    print(
+                        '    - subscribed_at: %s' % contact['subscribed_at']
+                    )
+                    print(
+                        '    - unsubscribed_at: %s' %
+                        contact['unsubscribed_at']
                     )
             # Obtiene también los contactos con opt_out.
             all_contacts = self.client.get_emails_from_list(
@@ -418,6 +478,34 @@ class TestMailingSubscription(unittest.TestCase):
                     'Total de contactos (incluyendo opt-out): %d' %
                     len(all_contacts)
                 )
+                for idx, contact in enumerate(all_contacts, 1):
+                    print('  Contacto %d:' % idx)
+                    print(
+                        '    - subscription_id: %s' %
+                        contact['subscription_id']
+                    )
+                    print('    - contact_id: %s' % contact['contact_id'])
+                    print('    - name: %s' % contact['name'])
+                    print('    - email: %s' % contact['email'])
+                    print(
+                        '    - company_name: %s' % contact['company_name']
+                    )
+                    print('    - opt_out: %s' % contact['opt_out'])
+                    print(
+                        '    - opt_out_reason_id: %s' %
+                        contact['opt_out_reason_id']
+                    )
+                    print(
+                        '    - opt_out_reason_name: %s' %
+                        contact['opt_out_reason_name']
+                    )
+                    print(
+                        '    - subscribed_at: %s' % contact['subscribed_at']
+                    )
+                    print(
+                        '    - unsubscribed_at: %s' %
+                        contact['unsubscribed_at']
+                    )
         except ApiException as e:
             # Falla la prueba si ocurre una excepción de la API.
             self.fail(f'ApiException: {e}')

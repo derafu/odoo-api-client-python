@@ -314,7 +314,8 @@ class MailingSubscription(ApiBase):
             activa).
         :return: Lista de diccionarios con información de los contactos.
             Cada diccionario contiene: 'subscription_id', 'contact_id',
-            'name', 'email', 'company_name', 'opt_out', 'subscribed_at',
+            'name', 'email', 'company_name', 'opt_out',
+            'opt_out_reason_id', 'opt_out_reason_name', 'subscribed_at',
             'unsubscribed_at'.
             Retorna lista vacía si la lista no tiene contactos.
         :rtype: list
@@ -332,6 +333,7 @@ class MailingSubscription(ApiBase):
                     'id',
                     'contact_id',
                     'opt_out',
+                    'opt_out_reason_id',
                     'create_date',
                     'opt_out_datetime',
                 ]
@@ -351,6 +353,12 @@ class MailingSubscription(ApiBase):
             # Si se encontró el contacto, agregarlo al resultado.
             if contact_data:
                 contact = contact_data[0]
+                # Extraer información del motivo de exclusión si existe.
+                opt_out_reason_id = None
+                opt_out_reason_name = None
+                if sub.get('opt_out_reason_id'):
+                    opt_out_reason_id = sub['opt_out_reason_id'][0]
+                    opt_out_reason_name = sub['opt_out_reason_id'][1]
                 result.append(
                     {
                         'subscription_id': sub['id'],
@@ -359,6 +367,8 @@ class MailingSubscription(ApiBase):
                         'email': contact.get('email', ''),
                         'company_name': contact.get('company_name', ''),
                         'opt_out': sub.get('opt_out', False),
+                        'opt_out_reason_id': opt_out_reason_id,
+                        'opt_out_reason_name': opt_out_reason_name,
                         'subscribed_at': sub.get('create_date', None),
                         'unsubscribed_at': sub.get(
                             'opt_out_datetime', None
@@ -384,6 +394,7 @@ class MailingSubscription(ApiBase):
         :return: Lista de diccionarios con información de las
             suscripciones. Cada diccionario contiene:
             'subscription_id', 'list_id', 'list_name', 'opt_out',
+            'opt_out_reason_id', 'opt_out_reason_name',
             'subscribed_at', 'unsubscribed_at'.
             Retorna lista vacía si no se encuentra el contacto o no
             tiene suscripciones.
@@ -410,6 +421,7 @@ class MailingSubscription(ApiBase):
                     'id',
                     'list_id',
                     'opt_out',
+                    'opt_out_reason_id',
                     'create_date',
                     'opt_out_datetime',
                 ]
@@ -418,12 +430,20 @@ class MailingSubscription(ApiBase):
         # Formatear el resultado.
         result = []
         for sub in subscriptions:
+            # Extraer información del motivo de exclusión si existe.
+            opt_out_reason_id = None
+            opt_out_reason_name = None
+            if sub.get('opt_out_reason_id'):
+                opt_out_reason_id = sub['opt_out_reason_id'][0]
+                opt_out_reason_name = sub['opt_out_reason_id'][1]
             result.append(
                 {
                     'subscription_id': sub['id'],
                     'list_id': sub['list_id'][0],
                     'list_name': sub['list_id'][1],
                     'opt_out': sub.get('opt_out', False),
+                    'opt_out_reason_id': opt_out_reason_id,
+                    'opt_out_reason_name': opt_out_reason_name,
                     'subscribed_at': sub.get('create_date', None),
                     'unsubscribed_at': sub.get('opt_out_datetime', None),
                 }
