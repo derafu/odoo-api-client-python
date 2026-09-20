@@ -1,4 +1,8 @@
-# Configuration file for the Sphinx documentation builder.
+"""
+Configuración para la documentación Sphinx del proyecto.
+
+Configuration file for the Sphinx documentation builder.
+"""
 #
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
@@ -6,6 +10,7 @@
 # Agregar al PATH el código fuente del módulo odoo_api_client
 import os
 import sys
+
 sys.path.insert(0, os.path.abspath('..'))
 
 # -- Project information -----------------------------------------------------

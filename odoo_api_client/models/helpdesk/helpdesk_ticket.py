@@ -3,28 +3,39 @@
 # Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
 #
 
-from ... import ApiBase
-from ... import ApiException
-from .helpdesk_team import HelpdeskTeam
-from ..res.partner import ResPartner
-from ..mail.alias import MailAlias
-from ..mail.followers import MailFollowers
+"""Módulo para gestión de tickets de soporte en Odoo."""
+
+from ... import ApiBase, ApiException
 from ..ir.attachment import IrAttachment
+from ..mail.alias import MailAlias
+from ..res.partner import ResPartner
+from .helpdesk_team import HelpdeskTeam
+
 
 class HelpdeskTicket(ApiBase):
+
     """
-    Clase para interactuar con los tickets de soporte técnico (Helpdesk Tickets) en Odoo a través de la API.
+    Clase para interactuar con tickets de soporte técnico en Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades específicas para el manejo del modelo `helpdesk.ticket` en Odoo.
-    Permite crear y gestionar tickets de soporte técnico, manejar adjuntos y asociarlos con clientes, equipos de soporte y otros elementos relevantes.
+    Esta clase extiende `ApiBase`, proporcionando funcionalidades
+    específicas para el manejo del modelo `helpdesk.ticket` en Odoo.
+    Permite crear y gestionar tickets de soporte técnico, manejar
+    adjuntos y asociarlos con clientes, equipos de soporte y otros
+    elementos relevantes.
 
-    Las propiedades `res_partner`, `helpdesk_team`, `mail_alias`, y `ir_attachment` permiten acceder
-    a instancias relacionadas con clientes, equipos de soporte, alias de correo y adjuntos, respectivamente.
+    Las propiedades `res_partner`, `helpdesk_team`, `mail_alias`, y
+    `ir_attachment` permiten acceder a instancias relacionadas con
+    clientes, equipos de soporte, alias de correo y adjuntos,
+    respectivamente.
 
-    :param str api_host: Host de la API. Se obtiene de la clase base.
-    :param str api_database: Base de datos de la API. Se obtiene de la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase base.
-    :param str api_password: Contraseña de la API. Se obtiene de la clase base.
+    :param str api_host: Host de la API. Se obtiene de la clase
+        base.
+    :param str api_database: Base de datos de la API. Se obtiene de
+        la clase base.
+    :param str api_user: Usuario de la API. Se obtiene de la clase
+        base.
+    :param str api_password: Contraseña de la API. Se obtiene de la
+        clase base.
     """
 
     model = 'helpdesk.ticket'
@@ -32,49 +43,77 @@ class HelpdeskTicket(ApiBase):
     @property
     def res_partner(self):
         if not hasattr(self, '_res_partner'):
-            self._res_partner = ResPartner(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
+            self._res_partner = ResPartner(
+                self.client.api_host, self.client.api_database,
+                self.client.api_user, self.client.api_password
+            )
         return self._res_partner
 
     @property
     def helpdesk_team(self):
         if not hasattr(self, '_helpdesk_team'):
-            self._helpdesk_team = HelpdeskTeam(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
+            self._helpdesk_team = HelpdeskTeam(
+                self.client.api_host, self.client.api_database,
+                self.client.api_user, self.client.api_password
+            )
         return self._helpdesk_team
 
     @property
     def mail_alias(self):
         if not hasattr(self, '_mail_alias'):
-            self._mail_alias = MailAlias(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
+            self._mail_alias = MailAlias(
+                self.client.api_host, self.client.api_database,
+                self.client.api_user, self.client.api_password
+            )
         return self._mail_alias
 
     @property
     def ir_attachment(self):
         if not hasattr(self, '_ir_attachment'):
-            self._ir_attachment = IrAttachment(self.client.api_host, self.client.api_database, self.client.api_user, self.client.api_password)
+            self._ir_attachment = IrAttachment(
+                self.client.api_host, self.client.api_database,
+                self.client.api_user, self.client.api_password
+            )
         return self._ir_attachment
 
-    def create_ticket(self, partner_name, partner_email, topic, subject, message, team_id, attachments = [], extra_data = None):
+    def create_ticket(
+        self, partner_name, partner_email, topic, subject, message,
+        team_id, attachments = None, extra_data = None
+    ):
         """
         Crea un nuevo ticket de soporte técnico en Odoo.
 
-        :param str partner_name: Nombre del cliente asociado al ticket.
+        :param str partner_name: Nombre del cliente asociado al
+            ticket.
         :param str partner_email: Correo electrónico del cliente.
         :param str topic: Tema o categoría del ticket.
         :param str subject: Asunto del ticket.
-        :param str message: Mensaje o descripción detallada del ticket.
-        :param str team_email: Correo electrónico del equipo de soporte técnico.
-        :param list attachments: Lista de adjuntos para el ticket (opcional).
-        :param dict extra_data: Datos adicionales para el ticket (opcional).
+        :param str message: Mensaje o descripción detallada del
+            ticket.
+        :param str team_email: Correo electrónico del equipo de
+            soporte técnico.
+        :param list attachments: Lista de adjuntos para el ticket
+            (opcional).
+        :param dict extra_data: Datos adicionales para el ticket
+            (opcional).
         :return: Diccionario con la información del ticket creado.
-        :raises ApiException: Si no se puede recuperar la información del equipo o al crear el ticket.
+        :raises ApiException: Si no se puede recuperar la información
+            del equipo o al crear el ticket.
         """
-        extra_data = extra_data or {}
+        if attachments is None:
+            attachments = []
+        if extra_data is None:
+            extra_data = {}
         # crear o obtener partner
         partner_id = self._get_or_create_partner(partner_name, partner_email)
         # obtener información del equipo
         team = self.helpdesk_team.search(domains = [['id', '=', team_id]])
         if not team:
-            raise ApiException('No es posible recuperar la información del equipo. Valide que el equipo del ID %(team_id)s exista.' % {'team_id': team_id})
+            raise ApiException(
+                'No es posible recuperar la información del equipo. '
+                'Valide que el equipo del ID %(team_id)s exista.' %
+                {'team_id': team_id}
+            )
         # armar estructura con los datos a enviar del ticket
         ticket_data = {
             'name': subject,
@@ -98,7 +137,10 @@ class HelpdeskTicket(ApiBase):
         # obtener el ticket creado
         ticket = self.read(domains = [ticket_id])
         if not ticket:
-            raise ApiException('Error al leer el ticket creado con ID %(ticket_id)s' % {'ticket_id': ticket_id})
+            raise ApiException(
+                'Error al leer el ticket creado con ID '
+                '%(ticket_id)s' % {'ticket_id': ticket_id}
+            )
         # retonar la información del ticket
         return ticket[0]
 
