@@ -1,8 +1,47 @@
-install-dev:
-	python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
+.PHONY: install-dev lint typecheck tests tests-integration check docs clean
 
-tests: install-dev
-	python tests/run.py
+# Python used to create the environment (3.14): `make PYTHON=python3.14`.
+PYTHON ?= python3
 
-docs:
-	sphinx-apidoc -o docs odoo_api_client && sphinx-build -b html docs docs/_build/html
+# Named "venv" because [tool.pyright] looks for the environment there.
+VENV = venv
+VENV_READY = $(VENV)/.installed
+
+# Created on the first command and reinstalled when pyproject.toml changes.
+# An existing environment is not created again, so its Python is kept.
+$(VENV_READY): pyproject.toml
+	test -x $(VENV)/bin/python || $(PYTHON) -m venv $(VENV)
+	$(VENV)/bin/python -m pip install --upgrade pip
+	$(VENV)/bin/python -m pip install -e .
+	$(VENV)/bin/python -m pip install --group dev
+	touch $(VENV_READY)
+
+install-dev: $(VENV_READY)
+
+lint: $(VENV_READY)
+	$(VENV)/bin/ruff check .
+
+typecheck: $(VENV_READY)
+	$(VENV)/bin/mypy
+	$(VENV)/bin/pyright
+
+# Unit tests (without Odoo), with the minimum coverage of
+# [tool.coverage.report].
+tests: $(VENV_READY)
+	$(VENV)/bin/pytest --cov --cov-report=term-missing
+
+# Tests against a real Odoo, configured in tests/test.env. They create and
+# modify data in that Odoo.
+tests-integration: $(VENV_READY)
+	$(VENV)/bin/pytest -m integration
+
+check: lint typecheck tests
+
+docs: $(VENV_READY)
+	$(VENV)/bin/python -m pip install --group docs
+	$(VENV)/bin/sphinx-apidoc -o docs odoo_api_client
+	$(VENV)/bin/sphinx-build -b html docs docs/_build/html
+
+clean:
+	rm -rf dist build *.egg-info .ruff_cache .mypy_cache .pytest_cache .coverage
+	find . -type d -name __pycache__ -not -path './$(VENV)/*' -exec rm -rf {} +

@@ -43,3 +43,43 @@ El siguiente es un ejemplo con el cliente específico de HelpdeskTicket.
     ODOO_API_USER="api-user-odoo"
     ODOO_API_PASSWORD="api-password-odoo"
     helpdesk_ticket_client = HelpdeskTicket(ODOO_API_HOST, ODOO_API_DATABASE, ODOO_API_USER, ODOO_API_PASSWORD)
+
+Desarrollo
+----------
+
+Requiere Python 3.14. La configuración del proyecto, sus dependencias y las
+herramientas de desarrollo están en ``pyproject.toml``. El entorno virtual
+``venv`` se crea con:
+
+.. code:: shell
+
+    make PYTHON=python3.14 install-dev
+
+Si ya existe un ``venv`` con otra versión de Python, se debe eliminar antes
+(``rm -rf venv``), ya que el Makefile no recrea un entorno existente.
+
+Verificaciones (las mismas que ejecuta el CI):
+
+.. code:: shell
+
+    make check      # lint + typecheck + tests
+    make lint       # ruff check
+    make typecheck  # mypy y pyright en modo estricto
+    make tests      # pruebas unitarias con cobertura mínima de 95%
+
+Las pruebas unitarias (``tests/unit``) usan un Odoo simulado, sin conexión.
+
+Las pruebas de integración (``tests/integration``) se ejecutan contra un
+Odoo real y **crean y modifican datos** en él. Usan las variables de
+``tests/test.env`` (copiar desde ``tests/test.env-dist``) y no se ejecutan
+con ``make tests``:
+
+.. code:: shell
+
+    make tests-integration
+
+Para generar la documentación con Sphinx:
+
+.. code:: shell
+
+    make docs

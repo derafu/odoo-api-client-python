@@ -5,7 +5,7 @@
 
 """Módulo para gestionar motivos de exclusión de mailing."""
 
-from ... import ApiBase
+from ... import ApiBase, OdooRecord
 
 
 class MailingSubscriptionOptout(ApiBase):
@@ -33,13 +33,13 @@ class MailingSubscriptionOptout(ApiBase):
 
     model = 'mailing.subscription.optout'
 
-    def get_all_reasons(self) -> list:
+    def get_all_reasons(self) -> list[OdooRecord]:
         """
         Obtiene todos los motivos de exclusión disponibles.
 
         :return: Lista de diccionarios con la información de cada
             motivo. Cada diccionario contiene: 'id', 'name'.
-        :rtype: list
+        :rtype: list[OdooRecord]
         """
         # Usar búsqueda de IDs mayores a 0 para obtener todos.
         reasons = self.search_read(
@@ -48,14 +48,14 @@ class MailingSubscriptionOptout(ApiBase):
         )
         return reasons
 
-    def find_by_name(self, name: str) -> list:
+    def find_by_name(self, name: str) -> list[OdooRecord]:
         """
         Busca un motivo de exclusión por su nombre.
 
         :param str name: Nombre del motivo a buscar (puede ser parcial,
             no es case-sensitive).
         :return: Lista de motivos que coinciden con el nombre buscado.
-        :rtype: list
+        :rtype: list[OdooRecord]
         """
         reasons = self.search_read(
             [['name', 'ilike', name]], action_data={'fields': ['id', 'name']}

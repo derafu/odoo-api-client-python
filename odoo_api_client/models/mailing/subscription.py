@@ -5,9 +5,59 @@
 
 """Módulo para gestionar suscripciones de mailing en Odoo."""
 
-from ... import ApiBase, ApiException
+from typing import TypedDict
+
+from ... import (
+    ApiBase,
+    ApiException,
+    OdooParam,
+    OdooValue,
+    many2one_id,
+    many2one_name,
+    record_id,
+)
 from .contact import MailingContact
 from .optout import MailingSubscriptionOptout
+
+
+class MailingListContact(TypedDict):
+
+    """
+    Contacto suscrito a una lista de mailing.
+
+    Los campos que vienen directo de Odoo mantienen su valor, por lo
+    que un campo vacío es ``False``.
+    """
+
+    subscription_id: int
+    contact_id: int
+    name: OdooValue
+    email: OdooValue
+    company_name: OdooValue
+    opt_out: OdooValue
+    opt_out_reason_id: int | None
+    opt_out_reason_name: str | None
+    subscribed_at: OdooValue
+    unsubscribed_at: OdooValue
+
+
+class ContactSubscription(TypedDict):
+
+    """
+    Suscripción de un contacto a una lista de mailing.
+
+    Los campos que vienen directo de Odoo mantienen su valor, por lo
+    que un campo vacío es ``False``.
+    """
+
+    subscription_id: int
+    list_id: int | None
+    list_name: str | None
+    opt_out: OdooValue
+    opt_out_reason_id: int | None
+    opt_out_reason_name: str | None
+    subscribed_at: OdooValue
+    unsubscribed_at: OdooValue
 
 
 class MailingSubscription(ApiBase):
@@ -37,7 +87,7 @@ class MailingSubscription(ApiBase):
     model = 'mailing.subscription'
 
     @property
-    def mailing_contact(self):
+    def mailing_contact(self) -> MailingContact:
         """
         Proporciona acceso al modelo mailing.contact.
 
@@ -57,7 +107,7 @@ class MailingSubscription(ApiBase):
         return self._mailing_contact
 
     @property
-    def optout_reasons(self):
+    def optout_reasons(self) -> MailingSubscriptionOptout:
         """
         Proporciona acceso al modelo mailing.subscription.optout.
 
@@ -98,7 +148,6 @@ class MailingSubscription(ApiBase):
         """
         # Crear o buscar contacto en `mailing.contact`.
         contact_data = {'name': name, 'email': email}
-        contacts = []
         if company_name:
             contact_data['company_name'] = company_name
         # Buscar el contacto por su correo electrónico.
@@ -119,7 +168,7 @@ class MailingSubscription(ApiBase):
         for contact in contacts:
             subscription_data = {
                 'list_id': int(list_id),
-                'contact_id': int(contact['id']),
+                'contact_id': record_id(contact),
             }
             subscription_ids = self.search(
                 [
@@ -175,7 +224,7 @@ class MailingSubscription(ApiBase):
                 'El correo electrónico no está registrado en nuestro sistema'
             )
         # Buscar la suscripción del contacto a la lista.
-        contact_id = int(contacts[0]['id'])
+        contact_id = record_id(contacts[0])
         subscription_ids = self.search(
             [['list_id', '=', int(list_id)], ['contact_id', '=', contact_id]]
         )
@@ -187,8 +236,7 @@ class MailingSubscription(ApiBase):
         # Dar de baja según el parámetro opt_out.
         if opt_out:
             # Preparar datos para actualizar la suscripción.
-            update_data = {}
-            update_data['opt_out'] = True
+            update_data: dict[str, OdooParam] = {'opt_out': True}
             # Agregar motivo de exclusión si se especifica.
             if opt_out_reason is not None:
                 reason_id = None
@@ -196,7 +244,7 @@ class MailingSubscription(ApiBase):
                 if isinstance(opt_out_reason, str):
                     reasons = self.optout_reasons.find_by_name(opt_out_reason)
                     if reasons:
-                        reason_id = reasons[0]['id']
+                        reason_id = record_id(reasons[0])
                 else:
                     # Si es un número, usarlo directamente.
                     reason_id = int(opt_out_reason)
@@ -237,7 +285,7 @@ class MailingSubscription(ApiBase):
                 'El correo electrónico no está registrado en nuestro sistema'
             )
         # Buscar la suscripción del contacto a la lista.
-        contact_id = int(contacts[0]['id'])
+        contact_id = record_id(contacts[0])
         subscription_ids = self.search(
             [['list_id', '=', int(list_id)], ['contact_id', '=', contact_id]]
         )
@@ -266,23 +314,24 @@ class MailingSubscription(ApiBase):
 
         :param str email: Correo electrónico del contacto a verificar.
         :param int list_id: ID de la lista de correo a verificar.
-        :return: True si el contacto existe, tiene una suscripción en la
-            lista y está activa (opt_out=False). False en caso contrario
-            (contacto no existe, no tiene suscripción, o está inactiva).
+        :return: True si la suscripción está activa (opt_out=False),
+            False si está dada de baja.
         :rtype: bool
+        :raises ApiException: Si el contacto no existe o si no tiene una
+            suscripción en la lista especificada.
         """
         # Buscar el contacto por su correo electrónico.
         contacts = self.mailing_contact.search_read(
             [['email', '=', email]], action_data={'fields': ['id']}
         )
-        # Si no existe el contacto, retornar False.
+        # Si no existe el contacto, lanzar excepción.
         if len(contacts) == 0:
             raise ApiException(
                 'Este correo no tiene una suscripción en esta lista. '
                 'Por favor, suscríbete primero.'
             )
         # Buscar la suscripción del contacto a la lista.
-        contact_id = int(contacts[0]['id'])
+        contact_id = record_id(contacts[0])
         subscriptions = self.search_read(
             [
                 ['list_id', '=', int(list_id)],
@@ -290,7 +339,7 @@ class MailingSubscription(ApiBase):
             ],
             action_data={'fields': ['id', 'opt_out']},
         )
-        # Si no existe la suscripción, retornar False.
+        # Si no existe la suscripción, lanzar excepción.
         if len(subscriptions) == 0:
             raise ApiException('No se encontró la suscripción en esta lista')
         # Verificar si la suscripción está activa (opt_out=False).
@@ -298,7 +347,7 @@ class MailingSubscription(ApiBase):
 
     def get_emails_from_list(
         self, list_id: int, include_opted_out: bool = False
-    ) -> list:
+    ) -> list[MailingListContact]:
         """
         Obtiene todos los correos electrónicos de una lista de mailing.
 
@@ -318,10 +367,10 @@ class MailingSubscription(ApiBase):
             'opt_out_reason_id', 'opt_out_reason_name', 'subscribed_at',
             'unsubscribed_at'.
             Retorna lista vacía si la lista no tiene contactos.
-        :rtype: list
+        :rtype: list[MailingListContact]
         """
         # Construir el dominio de búsqueda.
-        domain = [['list_id', '=', int(list_id)]]
+        domain: list[list[OdooParam]] = [['list_id', '=', int(list_id)]]
         # Si no se incluyen opt_out, filtrar solo activos.
         if not include_opted_out:
             domain.append(['opt_out', '=', False])
@@ -340,46 +389,40 @@ class MailingSubscription(ApiBase):
             },
         )
         # Formatear el resultado.
-        result = []
+        result: list[MailingListContact] = []
         for sub in subscriptions:
-            contact_id = sub['contact_id'][0]
+            contact_id = many2one_id(sub['contact_id'])
+            if contact_id is None:
+                continue
             # Obtener información adicional del contacto.
             contact_data = self.mailing_contact.search_read(
                 [['id', '=', contact_id]],
-                action_data={
-                    'fields': ['name', 'email', 'company_name']
-                },
+                action_data={'fields': ['name', 'email', 'company_name']},
             )
             # Si se encontró el contacto, agregarlo al resultado.
             if contact_data:
                 contact = contact_data[0]
                 # Extraer información del motivo de exclusión si existe.
-                opt_out_reason_id = None
-                opt_out_reason_name = None
-                if sub.get('opt_out_reason_id'):
-                    opt_out_reason_id = sub['opt_out_reason_id'][0]
-                    opt_out_reason_name = sub['opt_out_reason_id'][1]
+                opt_out_reason = sub.get('opt_out_reason_id')
                 result.append(
                     {
-                        'subscription_id': sub['id'],
+                        'subscription_id': record_id(sub),
                         'contact_id': contact_id,
                         'name': contact.get('name', ''),
                         'email': contact.get('email', ''),
                         'company_name': contact.get('company_name', ''),
                         'opt_out': sub.get('opt_out', False),
-                        'opt_out_reason_id': opt_out_reason_id,
-                        'opt_out_reason_name': opt_out_reason_name,
+                        'opt_out_reason_id': many2one_id(opt_out_reason),
+                        'opt_out_reason_name': many2one_name(opt_out_reason),
                         'subscribed_at': sub.get('create_date', None),
-                        'unsubscribed_at': sub.get(
-                            'opt_out_datetime', None
-                        ),
+                        'unsubscribed_at': sub.get('opt_out_datetime', None),
                     }
                 )
         return result
 
     def get_subscriptions_by_email(
         self, email: str, include_opted_out: bool = False
-    ) -> list:
+    ) -> list[ContactSubscription]:
         """
         Obtiene todas las listas de mailing de un contacto.
 
@@ -398,7 +441,7 @@ class MailingSubscription(ApiBase):
             'subscribed_at', 'unsubscribed_at'.
             Retorna lista vacía si no se encuentra el contacto o no
             tiene suscripciones.
-        :rtype: list
+        :rtype: list[ContactSubscription]
         """
         # Buscar el contacto por su correo electrónico.
         contacts = self.mailing_contact.search_read(
@@ -408,8 +451,8 @@ class MailingSubscription(ApiBase):
         if len(contacts) == 0:
             return []
         # Buscar todas las suscripciones del contacto.
-        contact_id = int(contacts[0]['id'])
-        domain = [['contact_id', '=', contact_id]]
+        contact_id = record_id(contacts[0])
+        domain: list[list[OdooParam]] = [['contact_id', '=', contact_id]]
         # Si no se incluyen opt_out, filtrar solo activos.
         if not include_opted_out:
             domain.append(['opt_out', '=', False])
@@ -428,22 +471,19 @@ class MailingSubscription(ApiBase):
             },
         )
         # Formatear el resultado.
-        result = []
+        result: list[ContactSubscription] = []
         for sub in subscriptions:
-            # Extraer información del motivo de exclusión si existe.
-            opt_out_reason_id = None
-            opt_out_reason_name = None
-            if sub.get('opt_out_reason_id'):
-                opt_out_reason_id = sub['opt_out_reason_id'][0]
-                opt_out_reason_name = sub['opt_out_reason_id'][1]
+            # Extraer información de la lista y del motivo de exclusión.
+            mailing_list = sub['list_id']
+            opt_out_reason = sub.get('opt_out_reason_id')
             result.append(
                 {
-                    'subscription_id': sub['id'],
-                    'list_id': sub['list_id'][0],
-                    'list_name': sub['list_id'][1],
+                    'subscription_id': record_id(sub),
+                    'list_id': many2one_id(mailing_list),
+                    'list_name': many2one_name(mailing_list),
                     'opt_out': sub.get('opt_out', False),
-                    'opt_out_reason_id': opt_out_reason_id,
-                    'opt_out_reason_name': opt_out_reason_name,
+                    'opt_out_reason_id': many2one_id(opt_out_reason),
+                    'opt_out_reason_name': many2one_name(opt_out_reason),
                     'subscribed_at': sub.get('create_date', None),
                     'unsubscribed_at': sub.get('opt_out_datetime', None),
                 }

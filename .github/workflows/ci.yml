@@ -6,12 +6,12 @@ on:
       - master
 
 jobs:
-  ruff:
+  check:
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        python-version: ['3.13']
+        python-version: ['3.14']
 
     steps:
       - name: Check out repository code
@@ -22,13 +22,5 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install Ruff
-        run: |
-          python -m pip install --upgrade pip
-          pip install ruff
-
-      - name: Run Ruff
-        run: ruff check .
-
-      - name: Display Python version
-        run: python --version
+      - name: Run ruff, mypy, pyright and tests with coverage
+        run: make check

@@ -5,11 +5,28 @@
 
 """Módulo para gestión de tickets de soporte en Odoo."""
 
-from ... import ApiBase, ApiException
+from collections.abc import Sequence
+from typing import TypedDict
+
+from ... import ApiBase, ApiException, OdooKwargs, OdooParam, OdooRecord
 from ..ir.attachment import IrAttachment
 from ..mail.alias import MailAlias
 from ..res.partner import ResPartner
 from .helpdesk_team import HelpdeskTeam
+
+
+class TicketAttachment(TypedDict):
+
+    """
+    Adjunto de un ticket de soporte.
+
+    :param str file_name: Nombre del archivo.
+    :param bytes file_content: Contenido del archivo codificado en
+        base64.
+    """
+
+    file_name: str
+    file_content: bytes
 
 
 class HelpdeskTicket(ApiBase):
@@ -41,62 +58,83 @@ class HelpdeskTicket(ApiBase):
     model = 'helpdesk.ticket'
 
     @property
-    def res_partner(self):
+    def res_partner(self) -> ResPartner:
+        """Instancia de ResPartner con la misma conexión."""
         if not hasattr(self, '_res_partner'):
             self._res_partner = ResPartner(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._res_partner
 
     @property
-    def helpdesk_team(self):
+    def helpdesk_team(self) -> HelpdeskTeam:
+        """Instancia de HelpdeskTeam con la misma conexión."""
         if not hasattr(self, '_helpdesk_team'):
             self._helpdesk_team = HelpdeskTeam(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._helpdesk_team
 
     @property
-    def mail_alias(self):
+    def mail_alias(self) -> MailAlias:
+        """Instancia de MailAlias con la misma conexión."""
         if not hasattr(self, '_mail_alias'):
             self._mail_alias = MailAlias(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._mail_alias
 
     @property
-    def ir_attachment(self):
+    def ir_attachment(self) -> IrAttachment:
+        """Instancia de IrAttachment con la misma conexión."""
         if not hasattr(self, '_ir_attachment'):
             self._ir_attachment = IrAttachment(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._ir_attachment
 
     def create_ticket(
-        self, partner_name, partner_email, topic, subject, message,
-        team_id, attachments = None, extra_data = None
-    ):
+        self,
+        partner_name: str,
+        partner_email: str,
+        topic: int | str,
+        subject: str,
+        message: str,
+        team_id: int,
+        attachments: Sequence[TicketAttachment] | None = None,
+        extra_data: OdooKwargs | None = None,
+    ) -> OdooRecord:
         """
         Crea un nuevo ticket de soporte técnico en Odoo.
 
         :param str partner_name: Nombre del cliente asociado al
             ticket.
         :param str partner_email: Correo electrónico del cliente.
-        :param str topic: Tema o categoría del ticket.
+        :param topic: Tema o categoría del ticket (etiqueta que se usa
+            en ``tag_ids`` si ``extra_data`` no la indica).
+        :type topic: int or str
         :param str subject: Asunto del ticket.
         :param str message: Mensaje o descripción detallada del
             ticket.
-        :param str team_email: Correo electrónico del equipo de
-            soporte técnico.
+        :param int team_id: ID del equipo de soporte técnico.
         :param list attachments: Lista de adjuntos para el ticket
             (opcional).
         :param dict extra_data: Datos adicionales para el ticket
             (opcional).
         :return: Diccionario con la información del ticket creado.
+        :rtype: OdooRecord
         :raises ApiException: Si no se puede recuperar la información
             del equipo o al crear el ticket.
         """
@@ -107,56 +145,57 @@ class HelpdeskTicket(ApiBase):
         # crear o obtener partner
         partner_id = self._get_or_create_partner(partner_name, partner_email)
         # obtener información del equipo
-        team = self.helpdesk_team.search(domains = [['id', '=', team_id]])
+        team = self.helpdesk_team.search(domains=[['id', '=', team_id]])
         if not team:
             raise ApiException(
                 'No es posible recuperar la información del equipo. '
-                'Valide que el equipo del ID %(team_id)s exista.' %
-                {'team_id': team_id}
+                f'Valide que el equipo del ID {team_id} exista.'
             )
         # armar estructura con los datos a enviar del ticket
-        ticket_data = {
+        ticket_data: dict[str, OdooParam] = {
             'name': subject,
             'description': message,
             'team_id': team[0],
             'partner_id': partner_id,
-            **extra_data
+            **extra_data,
         }
         if 'tag_ids' not in ticket_data:
-            ticket_data['tag_ids'] =  [topic]
-        ticket_id = self.create(action_data = [ticket_data])
+            ticket_data['tag_ids'] = [topic]
+        ticket_id = self.create(action_data=[ticket_data])
         for attachment in attachments:
-            file = {
+            file: dict[str, OdooParam] = {
                 'name': attachment['file_name'],
                 'type': 'binary',
                 'datas': attachment['file_content'].decode(),
                 'res_model': self.model,
-                'res_id': ticket_id
+                'res_id': ticket_id,
             }
-            self.ir_attachment.create(action_data = [file])
+            self.ir_attachment.create(action_data=[file])
         # obtener el ticket creado
-        ticket = self.read(domains = [ticket_id])
+        ticket = self.read(domains=[ticket_id])
         if not ticket:
             raise ApiException(
-                'Error al leer el ticket creado con ID '
-                '%(ticket_id)s' % {'ticket_id': ticket_id}
+                f'Error al leer el ticket creado con ID {ticket_id}'
             )
         # retonar la información del ticket
         return ticket[0]
 
-    def _get_or_create_partner(self, partner_name, partner_email):
+    def _get_or_create_partner(
+        self, partner_name: str, partner_email: str
+    ) -> int:
         """
         Obtiene o crea un nuevo cliente (partner) en Odoo.
 
         :param str partner_name: Nombre del cliente.
         :param str partner_email: Correo electrónico del cliente.
         :return: ID del cliente en Odoo.
+        :rtype: int
         """
         # normalizar correo
         partner_email = str(partner_email).lower()
         # obtener información del partner
         domains_partner = [['email', '=', partner_email]]
-        partner = self.res_partner.search(domains = domains_partner)
+        partner = self.res_partner.search(domains=domains_partner)
         if partner:
             return partner[0]
         # si no existe se crea el parnet
@@ -166,4 +205,4 @@ class HelpdeskTicket(ApiBase):
             'company_type': 'person',
             'email': partner_email,
         }
-        return self.res_partner.create(action_data = [partner_data])
+        return self.res_partner.create(action_data=[partner_data])

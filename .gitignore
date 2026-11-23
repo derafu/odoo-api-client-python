@@ -12,6 +12,13 @@ docs/.buildinfo
 
 # Archivos de distribución
 dist
+build
+*.egg-info
+
+# Cachés de herramientas de desarrollo
+.mypy_cache
+.pytest_cache
+.coverage
 
 tests/test.env
 # Archivos del sistema

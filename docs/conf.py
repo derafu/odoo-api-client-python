@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.abspath('..'))
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'Cliente Odoo para Python'
-copyright = '2024, SASCO SpA'
+project_copyright = '2024, SASCO SpA'
 author = 'SASCO SpA'
 release = '2'
 

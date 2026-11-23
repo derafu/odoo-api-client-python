@@ -5,7 +5,15 @@
 
 """Módulo para gestión de pedidos de venta en Odoo."""
 
-from ... import ApiBase, ApiException
+from ... import (
+    ApiBase,
+    ApiException,
+    OdooKwargs,
+    OdooParam,
+    OdooRecord,
+    OdooValue,
+    many2one_id,
+)
 from ..account.tax import AccountTax
 from ..mail.message import MailMessage
 from ..payment.transaction import PaymentTransaction
@@ -36,74 +44,98 @@ class SaleOrder(ApiBase):
     model = 'sale.order'
 
     @property
-    def res_partner(self):
+    def res_partner(self) -> ResPartner:
+        """Instancia de ResPartner con la misma conexión."""
         if not hasattr(self, '_res_partner'):
             self._res_partner = ResPartner(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._res_partner
 
     @property
-    def res_company(self):
+    def res_company(self) -> ResCompany:
+        """Instancia de ResCompany con la misma conexión."""
         if not hasattr(self, '_res_company'):
             self._res_company = ResCompany(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._res_company
 
     @property
-    def account_tax(self):
+    def account_tax(self) -> AccountTax:
+        """Instancia de AccountTax con la misma conexión."""
         if not hasattr(self, '_account_tax'):
             self._account_tax = AccountTax(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._account_tax
 
     @property
-    def product_template(self):
+    def product_template(self) -> ProductTemplate:
+        """Instancia de ProductTemplate con la misma conexión."""
         if not hasattr(self, '_product_template'):
             self._product_template = ProductTemplate(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._product_template
 
     @property
-    def sale_order_line(self):
+    def sale_order_line(self) -> SaleOrderLine:
+        """Instancia de SaleOrderLine con la misma conexión."""
         if not hasattr(self, '_sale_order_line'):
             self._sale_order_line = SaleOrderLine(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._sale_order_line
 
     @property
-    def mail_message(self):
+    def mail_message(self) -> MailMessage:
+        """Instancia de MailMessage con la misma conexión."""
         if not hasattr(self, '_mail_message'):
             self._mail_message = MailMessage(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._mail_message
 
     @property
-    def payment_transaction(self):
+    def payment_transaction(self) -> PaymentTransaction:
+        """Instancia de PaymentTransaction con la misma conexión."""
         if not hasattr(self, '_payment_transaction'):
             self._payment_transaction = PaymentTransaction(
-                self.client.api_host, self.client.api_database,
-                self.client.api_user, self.client.api_password
+                self.client.api_host,
+                self.client.api_database,
+                self.client.api_user,
+                self.client.api_password,
             )
         return self._payment_transaction
 
     # sección de métodos personalizado de la clase
     def get_sale_order(
-        self, sale_id, action_data_sale = None,
-        action_data_sale_line = None, action_data_product = None,
-        action_data_company = None
-    ):
+        self,
+        sale_id: int | str,
+        action_data_sale: OdooKwargs | None = None,
+        action_data_sale_line: OdooKwargs | None = None,
+        action_data_product: OdooKwargs | None = None,
+        action_data_company: OdooKwargs | None = None,
+    ) -> OdooRecord:
         """
         Obtiene un pedido de venta por ID.
 
@@ -121,6 +153,7 @@ class SaleOrder(ApiBase):
             empresa (opcional).
         :return: Diccionario con la información detallada del pedido
             de venta.
+        :rtype: OdooRecord
         :raises ApiException: Si no se encuentra información asociada
             al ID proporcionado.
         """
@@ -132,66 +165,72 @@ class SaleOrder(ApiBase):
             action_data_product = {}
         if action_data_company is None:
             action_data_company = {}
-        sale = self.read([int(sale_id)], action_data = action_data_sale)
-        if not sale:
+        sales = self.read([int(sale_id)], action_data=action_data_sale)
+        if not sales:
             raise ApiException(
-                'No se encontro información asocidada a la ID -> '
-                '%(sale_id)s' % {'sale_id': sale_id}
+                f'No se encontro información asocidada a la ID -> {sale_id}'
             )
-        sale = sale[0]
+        sale = sales[0]
 
         # obtener el detalle del documento
         domains_sale_line = [['order_id', '=', sale['id']]]
-        sale['lines'] = self.sale_order_line.search_read(
-            domains_sale_line, action_data = action_data_sale_line
+        lines = self.sale_order_line.search_read(
+            domains_sale_line, action_data=action_data_sale_line
         )
+        sale['lines'] = list[OdooValue](lines)
 
         # obtener información del producto
-        for line in sale['lines']:
-            if line['product_id']:
+        for line in lines:
+            product_id = many2one_id(line['product_id'])
+            if product_id is not None:
                 product = self.product_template.read(
-                    [line['product_id'][0]],
-                    action_data = action_data_product
+                    [product_id], action_data=action_data_product
                 )
                 line['product'] = {}
                 if product:
                     line['product'] = product[0]
-            line['taxes'] = []
-            if line['tax_id'] and len(line['tax_id']) != 0:
-                for tax_id in line['tax_id']:
+            taxes: list[OdooValue] = []
+            line['taxes'] = taxes
+            tax_ids = line['tax_id']
+            if isinstance(tax_ids, list):
+                for tax_id in tax_ids:
                     tax = self.account_tax.read([tax_id])
                     if tax:
-                        line['taxes'].append(tax[0])
+                        taxes.append(tax[0])
 
         # Agrega información del cliente
-        if sale.get('partner_id'):
-            partner = self.res_partner.read([sale['partner_id'][0]])
+        partner_id = many2one_id(sale.get('partner_id'))
+        if partner_id is not None:
+            partner = self.res_partner.read([partner_id])
             if partner:
                 sale['partner'] = partner[0]
-                if ('parent_id' in sale['partner']
-                        and sale['partner']['parent_id']
-                        and sale['partner']['parent_id'] is not None):
-                    sale['partner'] = self.res_partner.read(
-                        [sale['partner']['parent_id'][0]]
-                    )[0]
+                parent_id = many2one_id(partner[0].get('parent_id'))
+                if parent_id is not None:
+                    parent = self.res_partner.read([parent_id])
+                    if parent:
+                        sale['partner'] = parent[0]
 
         # obtener información de la empresa proveedora
-        if sale.get('company_id'):
+        company_id = many2one_id(sale.get('company_id'))
+        if company_id is not None:
             company = self.res_company.read(
-                [sale['company_id'][0]],
-                action_data = action_data_company
+                [company_id], action_data=action_data_company
             )
             if company:
                 sale['company'] = company[0]
-        sale['transactions'] = []
+        transactions: list[OdooValue] = []
+        sale['transactions'] = transactions
         # agregar información de pagos
-        for transaction_id in sale['transaction_ids']:
-            domains_sale_line = [
-                ['id', '=', transaction_id], ['state', '=', 'done']
-            ]
-            transaction = self.payment_transaction.search_read(
-                domains_sale_line
-            )
-            if transaction:
-                sale['transactions'].append(transaction[0])
+        transaction_ids = sale['transaction_ids']
+        if isinstance(transaction_ids, list):
+            for transaction_id in transaction_ids:
+                domains_transaction: list[list[OdooParam]] = [
+                    ['id', '=', transaction_id],
+                    ['state', '=', 'done'],
+                ]
+                transaction = self.payment_transaction.search_read(
+                    domains_transaction
+                )
+                if transaction:
+                    transactions.append(transaction[0])
         return sale
