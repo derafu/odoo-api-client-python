@@ -78,6 +78,14 @@ con ``make tests``:
 
     make tests-integration
 
+Para generar el paquete en ``dist/`` y publicarlo en PyPI (público), con las
+credenciales de ``~/.pypirc`` o de ``TWINE_USERNAME``/``TWINE_PASSWORD``:
+
+.. code:: shell
+
+    make build
+    make upload
+
 Para generar la documentación con Sphinx:
 
 .. code:: shell

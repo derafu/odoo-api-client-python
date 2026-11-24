@@ -1,4 +1,4 @@
-.PHONY: install-dev lint typecheck tests tests-integration check docs clean
+.PHONY: install-dev lint typecheck tests tests-integration check docs build upload clean
 
 # Python used to create the environment (3.14): `make PYTHON=python3.14`.
 PYTHON ?= python3
@@ -41,6 +41,16 @@ docs: $(VENV_READY)
 	$(VENV)/bin/python -m pip install --group docs
 	$(VENV)/bin/sphinx-apidoc -o docs odoo_api_client
 	$(VENV)/bin/sphinx-build -b html docs docs/_build/html
+
+# Package (sdist and wheel) in dist/, built from a clean folder.
+build: $(VENV_READY)
+	rm -rf dist
+	$(VENV)/bin/python -m build
+
+# Publishes dist/ in PyPI (public). Credentials from ~/.pypirc or
+# TWINE_USERNAME/TWINE_PASSWORD.
+upload: build
+	$(VENV)/bin/twine upload dist/*
 
 clean:
 	rm -rf dist build *.egg-info .ruff_cache .mypy_cache .pytest_cache .coverage

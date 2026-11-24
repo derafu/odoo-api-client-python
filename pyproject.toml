@@ -38,12 +38,14 @@ Homepage = "https://github.com/sascocl/odoo-api-client-python"
 # Development tools (lint, type checking and tests), not installed with the
 # package: `pip install --group dev`
 dev = [
+  "build==1.6.1",
   "mypy==2.4.0",
   "pyright==1.1.414",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "python-dotenv==1.1.0",
   "ruff==0.16.3",
+  "twine==7.0.0",
 ]
 
 # Documentation (Sphinx): `pip install --group docs`
