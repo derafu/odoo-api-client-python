@@ -1,15 +1,10 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de ApiBase y del modelo de Odoo de cada clase."""
+"""Tests for ApiBase and the Odoo model of each class."""
 
 from collections.abc import Callable
 
 import pytest
 
-from odoo_api_client import ApiBase, ApiException, OdooValue
+from odoo_api_client import ApiBase, OdooApiError, OdooValue
 from odoo_api_client.models.account.move import AccountMove
 from odoo_api_client.models.account.move_line import AccountMoveLine
 from odoo_api_client.models.account.move_send import AccountMoveSend
@@ -47,7 +42,7 @@ MODEL = 'res.partner'
 PARTNER_ID = 5
 PARTNER_COUNT = 3
 
-# Cada método público de ApiBase, llamado con argumentos válidos.
+# Each public method of ApiBase, called with valid arguments.
 BASE_CALLS: dict[str, Callable[[ApiBase], object]] = {
     'search': lambda base: base.search([['id', '>', 0]]),
     'search_read': lambda base: base.search_read([['id', '>', 0]]),
@@ -63,10 +58,10 @@ BASE_CALLS: dict[str, Callable[[ApiBase], object]] = {
 @pytest.mark.usefixtures('odoo')
 @pytest.mark.parametrize('method', sorted(BASE_CALLS))
 def test_methods_without_model_raise(method: str) -> None:
-    """Sin modelo definido no se envía ninguna solicitud."""
+    """Without a defined model, no request is sent."""
     base = ApiBase(**CREDENTIALS)
 
-    with pytest.raises(ApiException, match='El modelo no está definido'):
+    with pytest.raises(OdooApiError, match='El modelo no está definido'):
         BASE_CALLS[method](base)
 
 
@@ -85,7 +80,7 @@ def test_methods_without_model_raise(method: str) -> None:
 def test_methods_return_odoo_response(
     odoo: FakeOdoo, method: str, response: OdooValue, expected: object
 ) -> None:
-    """Cada método entrega la respuesta de Odoo del tipo esperado."""
+    """Each method returns the Odoo response of the expected type."""
     odoo.respond(MODEL, method, response)
 
     assert BASE_CALLS[method](ResPartner(**CREDENTIALS)) == expected
@@ -109,15 +104,15 @@ def test_methods_return_odoo_response(
 def test_methods_with_unexpected_response_raise(
     odoo: FakeOdoo, method: str, response: OdooValue
 ) -> None:
-    """Una respuesta de otro tipo es un error, no un dato a usar."""
+    """A response of another type is an error, not data to use."""
     odoo.respond(MODEL, method, response)
 
-    with pytest.raises(ApiException, match=f"inesperada para '{method}'"):
+    with pytest.raises(OdooApiError, match=f"inesperada para '{method}'"):
         BASE_CALLS[method](ResPartner(**CREDENTIALS))
 
 
 def test_search_read_sends_domains_and_options(odoo: FakeOdoo) -> None:
-    """Los dominios y las opciones llegan a Odoo sin cambios."""
+    """The domains and the options reach Odoo unchanged."""
     odoo.respond(MODEL, 'search_read', [])
 
     ResPartner(**CREDENTIALS).search_read(
@@ -131,7 +126,7 @@ def test_search_read_sends_domains_and_options(odoo: FakeOdoo) -> None:
 
 
 def test_action_method_returns_odoo_response(odoo: FakeOdoo) -> None:
-    """Una acción personalizada entrega la respuesta de Odoo tal cual."""
+    """A custom action returns the Odoo response as is."""
     odoo.respond(MODEL, 'name_get', [[PARTNER_ID, 'Cliente']])
 
     result = ResPartner(**CREDENTIALS).action_method('name_get', [PARTNER_ID])
@@ -172,7 +167,7 @@ def test_action_method_returns_odoo_response(odoo: FakeOdoo) -> None:
 def test_models_request_their_odoo_model(
     odoo: FakeOdoo, model_class: type[ApiBase], model: str
 ) -> None:
-    """Cada clase consulta el modelo de Odoo que le corresponde."""
+    """Each class queries its own Odoo model."""
     odoo.respond(model, 'search', [])
 
     model_class(**CREDENTIALS).search([['id', '>', 0]])

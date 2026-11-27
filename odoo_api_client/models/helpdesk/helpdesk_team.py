@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de equipos de soporte en Odoo."""
+"""Module for managing helpdesk teams in Odoo."""
 
 from ... import ApiBase
 
@@ -11,21 +6,17 @@ from ... import ApiBase
 class HelpdeskTeam(ApiBase):
 
     """
-    Clase para interactuar con equipos de soporte en Odoo.
+    Client for helpdesk teams in Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para operar con el modelo `helpdesk.team` en Odoo. Se
-    utiliza para gestionar equipos de soporte técnico, incluyendo la
-    configuración de sus propiedades y el manejo de sus operaciones.
+    This class extends `ApiBase`, providing functionality specific to
+    the `helpdesk.team` model in Odoo. It is used to manage helpdesk
+    teams, including configuring their properties and handling their
+    operations.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base class.
     """
 
     model = 'helpdesk.team'

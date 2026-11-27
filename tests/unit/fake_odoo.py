@@ -1,15 +1,10 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Odoo simulado para las pruebas unitarias."""
+"""Fake Odoo for the unit tests."""
 
 from dataclasses import dataclass
 
 from odoo_api_client import OdooValue
 
-# Credenciales ficticias de las pruebas (no corresponden a ningún Odoo).
+# Dummy test credentials (they do not belong to any Odoo).
 HOST = 'https://odoo.example'
 DATABASE = 'database'
 USER = 'user@example.com'
@@ -21,7 +16,7 @@ CREDENTIALS = {
     'api_password': PASSWORD,
 }
 
-# UID que entrega el Odoo simulado al autenticar.
+# UID returned by the fake Odoo on authentication.
 UID = 7
 
 
@@ -29,14 +24,14 @@ UID = 7
 class Call:
 
     """
-    Llamada a ``execute_kw`` recibida por el Odoo simulado.
+    Call to ``execute_kw`` received by the fake Odoo.
 
-    :param tuple credentials: Base de datos, UID y contraseña enviados.
-    :param str model: Modelo de Odoo.
-    :param str method: Método ejecutado.
-    :param object args: Argumentos posicionales del método.
-    :param object kwargs: Argumentos con nombre del método (None si no
-        se enviaron).
+    :param tuple credentials: Database, UID and password sent.
+    :param str model: Odoo model.
+    :param str method: Method executed.
+    :param object args: Positional arguments of the method.
+    :param object kwargs: Keyword arguments of the method (None if none
+        were sent).
     """
 
     credentials: tuple[object, object, object]
@@ -49,16 +44,16 @@ class Call:
 class FakeOdoo:
 
     """
-    Odoo simulado que reemplaza a ``xmlrpc.client.ServerProxy``.
+    Fake Odoo that replaces ``xmlrpc.client.ServerProxy``.
 
-    Atiende los endpoints ``common`` (``authenticate``) y ``object``
-    (``execute_kw``). Las respuestas de ``execute_kw`` se programan por
-    modelo y método con :meth:`respond` y se entregan en orden; si una
-    respuesta es una excepción, se lanza.
+    It serves the ``common`` (``authenticate``) and ``object``
+    (``execute_kw``) endpoints. Responses to ``execute_kw`` are scheduled
+    per model and method with :meth:`respond` and returned in order; if a
+    response is an exception, it is raised.
     """
 
     def __init__(self) -> None:
-        """Crea el Odoo simulado sin respuestas programadas."""
+        """Create the fake Odoo with no scheduled responses."""
         self.urls: list[str] = []
         self.uid: object = UID
         self.auth_error: Exception | None = None
@@ -68,10 +63,10 @@ class FakeOdoo:
 
     def server_proxy(self, uri: str) -> FakeOdoo:
         """
-        Reemplaza a ``xmlrpc.client.ServerProxy``.
+        Replace ``xmlrpc.client.ServerProxy``.
 
-        :param str uri: URL del endpoint XML-RPC.
-        :return: El mismo Odoo simulado.
+        :param str uri: URL of the XML-RPC endpoint.
+        :return: This same fake Odoo.
         :rtype: FakeOdoo
         """
         self.urls.append(uri)
@@ -81,22 +76,22 @@ class FakeOdoo:
         self, model: str, method: str, *responses: OdooValue | Exception
     ) -> None:
         """
-        Programa las respuestas de un método de un modelo.
+        Schedule the responses for a method of a model.
 
-        :param str model: Modelo de Odoo.
-        :param str method: Método del modelo.
-        :param responses: Respuestas, en el orden en que se entregan.
-            Una excepción se lanza en vez de responder.
+        :param str model: Odoo model.
+        :param str method: Method of the model.
+        :param responses: Responses, in the order they are returned.
+            An exception is raised instead of being returned.
         """
         self._responses.setdefault((model, method), []).extend(responses)
 
     def respond_raw(self, model: str, method: str, response: object) -> None:
         """
-        Programa una respuesta que Odoo no entrega por XML-RPC.
+        Schedule a response that Odoo does not return over XML-RPC.
 
-        :param str model: Modelo de Odoo.
-        :param str method: Método del modelo.
-        :param object response: Respuesta a entregar.
+        :param str model: Odoo model.
+        :param str method: Method of the model.
+        :param object response: Response to return.
         """
         self._responses.setdefault((model, method), []).append(response)
 
@@ -108,9 +103,9 @@ class FakeOdoo:
         context: object,
     ) -> object:
         """
-        Simula ``common.authenticate``.
+        Simulate ``common.authenticate``.
 
-        :return: El UID configurado en :attr:`uid`.
+        :return: The UID set in :attr:`uid`.
         :rtype: object
         """
         self.auth_calls.append((database, user, password, context))
@@ -129,12 +124,12 @@ class FakeOdoo:
         kwargs: object = None,
     ) -> object:
         """
-        Simula ``object.execute_kw`` con las respuestas programadas.
+        Simulate ``object.execute_kw`` with the scheduled responses.
 
-        :return: La siguiente respuesta programada para el modelo y el
-            método.
+        :return: The next response scheduled for the model and the
+            method.
         :rtype: object
-        :raises AssertionError: Si no hay una respuesta programada.
+        :raises AssertionError: If there is no scheduled response.
         """
         self.calls.append(
             Call((database, uid, password), model, method, args, kwargs)
@@ -149,11 +144,11 @@ class FakeOdoo:
 
     def calls_to(self, model: str, method: str) -> list[Call]:
         """
-        Obtiene las llamadas recibidas para un método de un modelo.
+        Get the calls received for a method of a model.
 
-        :param str model: Modelo de Odoo.
-        :param str method: Método del modelo.
-        :return: Llamadas recibidas, en orden.
+        :param str model: Odoo model.
+        :param str method: Method of the model.
+        :return: Calls received, in order.
         :rtype: list[Call]
         """
         return [

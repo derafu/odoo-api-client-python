@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de integración del modelo de tickets de soporte."""
+"""Integration tests for the helpdesk ticket model."""
 
 import base64
 from os import getenv
@@ -15,7 +10,7 @@ from tests.integration.environment import required_env
 
 pytestmark = pytest.mark.integration
 
-# Etiqueta del ticket: soporte con la plataforma.
+# Ticket tag: platform support.
 TOPIC = 1
 LIST_LIMIT = 2
 
@@ -23,9 +18,9 @@ LIST_LIMIT = 2
 @pytest.fixture(scope='module')
 def client() -> HelpdeskTicket:
     """
-    Cliente de tickets de soporte con las credenciales del entorno.
+    Create a helpdesk ticket client with the environment credentials.
 
-    :return: Cliente de HelpdeskTicket.
+    :return: HelpdeskTicket client.
     :rtype: HelpdeskTicket
     """
     return HelpdeskTicket()
@@ -34,7 +29,7 @@ def client() -> HelpdeskTicket:
 def test_create_helpdesk_ticket(
     client: HelpdeskTicket, *, verbose: bool
 ) -> None:
-    """Crea un ticket de prueba con un adjunto (crea datos en Odoo)."""
+    """A test ticket is created with an attachment (creates Odoo data)."""
     partner_email = required_env('TEST_ODOO_HELPDESK_TICKET_PARTNER_EMAIL')
     team_id = int(required_env('TEST_ODOO_HELPDESK_TICKET_TEAM_ID'))
     contenido_archivo = 'Este es un ejemplo de texto para el archivo adjunto.'
@@ -64,7 +59,7 @@ def test_create_helpdesk_ticket(
 def test_list_helpdesk_ticket(
     client: HelpdeskTicket, *, verbose: bool
 ) -> None:
-    """Lista tickets del correo de prueba."""
+    """The tickets of the test email are listed."""
     partner_email = getenv(
         'TEST_ODOO_HELPDESK_TICKET_PARTNER_EMAIL', ''
     ).strip()

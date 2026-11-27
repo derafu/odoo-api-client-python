@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Fixtures de las pruebas unitarias."""
+"""Fixtures for the unit tests."""
 
 import time
 import xmlrpc.client
@@ -23,9 +18,9 @@ CREDENTIAL_VARIABLES = (
 @pytest.fixture(autouse=True)
 def sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     """
-    Evita la espera del cliente antes de cada solicitud.
+    Skip the client's wait before each request.
 
-    :return: Esperas solicitadas por el cliente, en segundos.
+    :return: Waits requested by the client, in seconds.
     :rtype: list[float]
     """
     requested: list[float] = []
@@ -36,12 +31,12 @@ def sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 @pytest.fixture
 def odoo(monkeypatch: pytest.MonkeyPatch) -> FakeOdoo:
     """
-    Odoo simulado en lugar de las conexiones XML-RPC.
+    Provide a fake Odoo in place of the XML-RPC connections.
 
-    Además, quita las credenciales del entorno, para que las pruebas no
-    dependan de las variables de quien las ejecuta.
+    It also removes the credentials from the environment, so the tests do
+    not depend on the variables of whoever runs them.
 
-    :return: Odoo simulado.
+    :return: Fake Odoo.
     :rtype: FakeOdoo
     """
     fake = FakeOdoo()

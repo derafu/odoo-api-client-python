@@ -1,18 +1,17 @@
 Odoo API Client Python
 ======================
 
-Cliente de API para realizar la integración con los servicios web de Odoo desde Python.
+API client to integrate with the Odoo web services from Python.
 
 .. code:: shell
 
     pip install git+ssh://git@github.com/sascocl/odoo-api-client-python.git#egg=odoo_api_client
 
-Autenticación en Odoo
-----------------------------
+Odoo authentication
+-------------------
 
-Lo más simple, y recomendado, es usar variables de entorno con las credenciales
-de autenticación de la API de Odoo. Las cuales serán reconocidas
-automáticamente por el cliente de la API.
+The simplest and recommended option is to set the Odoo API credentials in
+environment variables. The API client reads them automatically.
 
 .. code:: shell
 
@@ -21,8 +20,8 @@ automáticamente por el cliente de la API.
     export ODOO_API_USER="api-user-odoo"
     export ODOO_API_PASSWORD="api-password-odoo"
 
-Si no se desea usar variables de entorno, al instanciar los objetos se
-deberán indicar las credenciales de autenticación. Ejemplo con el cliente genérico:
+Without environment variables, the credentials must be given when creating
+the objects. Example with the generic client:
 
 .. code:: python
 
@@ -33,7 +32,7 @@ deberán indicar las credenciales de autenticación. Ejemplo con el cliente gen�
     ODOO_API_PASSWORD="api-password-odoo"
     client = ApiClient(ODOO_API_HOST, ODOO_API_DATABASE, ODOO_API_USER, ODOO_API_PASSWORD)
 
-El siguiente es un ejemplo con el cliente específico de HelpdeskTicket.
+Example with the specific client for HelpdeskTicket:
 
 .. code:: python
 
@@ -44,50 +43,65 @@ El siguiente es un ejemplo con el cliente específico de HelpdeskTicket.
     ODOO_API_PASSWORD="api-password-odoo"
     helpdesk_ticket_client = HelpdeskTicket(ODOO_API_HOST, ODOO_API_DATABASE, ODOO_API_USER, ODOO_API_PASSWORD)
 
-Desarrollo
-----------
+Errors
+------
 
-Requiere Python 3.14. La configuración del proyecto, sus dependencias y las
-herramientas de desarrollo están en ``pyproject.toml``. El entorno virtual
-``venv`` se crea con:
+Client errors are raised as ``OdooApiError``, which has the message
+(``message``) and, when Odoo provides it, the error code (``code``).
+
+.. code:: python
+
+    from odoo_api_client import OdooApiError
+
+    try:
+        client.client_execute_kw('res.partner', 'read', domains=[5])
+    except OdooApiError as e:
+        print(e.code, e.message)
+
+``ApiException``, the previous name of the exception, is kept as an alias of
+``OdooApiError`` for backward compatibility.
+
+Development
+-----------
+
+Requires Python 3.14. The project configuration, its dependencies and the
+development tools are in ``pyproject.toml``. Create the ``venv`` virtual
+environment with:
 
 .. code:: shell
 
     make PYTHON=python3.14 install-dev
 
-Si ya existe un ``venv`` con otra versión de Python, se debe eliminar antes
-(``rm -rf venv``), ya que el Makefile no recrea un entorno existente.
+If a ``venv`` with another Python version already exists, remove it first
+(``rm -rf venv``), because the Makefile does not recreate an existing
+environment.
 
-Verificaciones (las mismas que ejecuta el CI):
+Checks (the same ones the CI runs):
 
 .. code:: shell
 
     make check      # lint + typecheck + tests
     make lint       # ruff check
-    make typecheck  # mypy y pyright en modo estricto
-    make tests      # pruebas unitarias con cobertura mínima de 95%
+    make typecheck  # mypy and pyright in strict mode
+    make tests      # unit tests with a minimum coverage of 95%
 
-Las pruebas unitarias (``tests/unit``) usan un Odoo simulado, sin conexión.
+The unit tests (``tests/unit``) use a fake Odoo, with no connection.
 
-Las pruebas de integración (``tests/integration``) se ejecutan contra un
-Odoo real y **crean y modifican datos** en él. Usan las variables de
-``tests/test.env`` (copiar desde ``tests/test.env-dist``) y no se ejecutan
-con ``make tests``:
+The integration tests (``tests/integration``) run against a real Odoo and
+**create and modify data** in it. They use the variables in
+``tests/test.env`` (copy it from ``tests/test.env-dist``) and are not run by
+``make tests``:
 
 .. code:: shell
 
     make tests-integration
 
-Para generar el paquete en ``dist/`` y publicarlo en PyPI (público), con las
-credenciales de ``~/.pypirc`` o de ``TWINE_USERNAME``/``TWINE_PASSWORD``:
-
-.. code:: shell
-
-    make build
-    make upload
-
-Para generar la documentación con Sphinx:
+To build the documentation with Sphinx:
 
 .. code:: shell
 
     make docs
+
+The ``.rst`` files in ``docs/`` are kept by hand: a new package needs its own
+page, listed in the page of its parent package. ``make docs`` fails on any
+Sphinx warning, so a missing page or a broken reference is reported.

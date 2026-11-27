@@ -1,6 +1,1 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Modelos de soporte técnico (helpdesk) en Odoo."""
+"""Helpdesk models in Odoo."""

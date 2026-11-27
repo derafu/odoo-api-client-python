@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de integración de los motivos de exclusión de mailing."""
+"""Integration tests for the mailing opt-out reasons."""
 
 import pytest
 
@@ -11,16 +6,16 @@ from odoo_api_client.models.mailing.optout import MailingSubscriptionOptout
 
 pytestmark = pytest.mark.integration
 
-# Largo del nombre usado en la búsqueda parcial.
+# Length of the name used in the partial search.
 PARTIAL_NAME_LENGTH = 3
 
 
 @pytest.fixture(scope='module')
 def client() -> MailingSubscriptionOptout:
     """
-    Cliente de motivos de exclusión con las credenciales del entorno.
+    Create an opt-out reason client with the environment credentials.
 
-    :return: Cliente de MailingSubscriptionOptout.
+    :return: MailingSubscriptionOptout client.
     :rtype: MailingSubscriptionOptout
     """
     return MailingSubscriptionOptout()
@@ -29,7 +24,7 @@ def client() -> MailingSubscriptionOptout:
 def test_find_by_name(
     client: MailingSubscriptionOptout, *, verbose: bool
 ) -> None:
-    """Busca un motivo de exclusión por su nombre completo y parcial."""
+    """An opt-out reason is found by its full and its partial name."""
     all_reasons = client.get_all_reasons()
     if not all_reasons:
         pytest.skip('No hay motivos de exclusión configurados en Odoo.')
@@ -58,7 +53,7 @@ def test_find_by_name(
 def test_get_all_reasons(
     client: MailingSubscriptionOptout, *, verbose: bool
 ) -> None:
-    """Obtiene todos los motivos de exclusión configurados."""
+    """All the configured opt-out reasons are returned."""
     reasons = client.get_all_reasons()
 
     assert all('id' in reason and 'name' in reason for reason in reasons)

@@ -1,15 +1,10 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de MailingSubscription."""
+"""Tests for MailingSubscription."""
 
 from collections.abc import Callable
 
 import pytest
 
-from odoo_api_client import ApiException, OdooValue
+from odoo_api_client import OdooApiError, OdooValue
 from odoo_api_client.models.mailing.subscription import MailingSubscription
 from tests.unit.fake_odoo import CREDENTIALS, FakeOdoo
 
@@ -27,7 +22,7 @@ REASON_ID = 40
 CREATED_AT = '2026-01-01 10:00:00'
 OPTED_OUT_AT = '2026-02-01 10:00:00'
 
-# Métodos que modifican la suscripción de un contacto a una lista.
+# Methods that change a contact's subscription to a list.
 CHANGES: dict[str, Callable[[MailingSubscription], bool]] = {
     'remove_from_mailing': lambda subscription: (
         subscription.remove_from_mailing(EMAIL, LIST_ID)
@@ -40,9 +35,9 @@ CHANGES: dict[str, Callable[[MailingSubscription], bool]] = {
 
 def subscription_domain() -> list[list[object]]:
     """
-    Dominio de la suscripción del contacto a la lista de las pruebas.
+    Build the domain of the contact's subscription to the test list.
 
-    :return: Dominio que envía el cliente a Odoo.
+    :return: Domain that the client sends to Odoo.
     :rtype: list[list[object]]
     """
     return [['list_id', '=', LIST_ID], ['contact_id', '=', CONTACT_ID]]
@@ -51,7 +46,7 @@ def subscription_domain() -> list[list[object]]:
 def test_add_to_mailing_creates_contact_and_subscription(
     odoo: FakeOdoo,
 ) -> None:
-    """Crea el contacto (con empresa) y su suscripción a la lista."""
+    """The contact (with company) and its list subscription are created."""
     odoo.respond(CONTACT, 'search_read', [])
     odoo.respond(CONTACT, 'create', CONTACT_ID)
     odoo.respond(MODEL, 'search', [])
@@ -74,7 +69,7 @@ def test_add_to_mailing_creates_contact_and_subscription(
 def test_add_to_mailing_does_not_duplicate_subscription(
     odoo: FakeOdoo,
 ) -> None:
-    """Si el contacto ya está suscrito, no crea nada."""
+    """If the contact is already subscribed, nothing is created."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(MODEL, 'search', [SUBSCRIPTION_ID])
 
@@ -111,7 +106,7 @@ def test_remove_from_mailing_marks_opt_out(
     reasons_found: list[OdooValue] | None,
     expected_values: dict[str, object],
 ) -> None:
-    """Marca opt_out y agrega el motivo indicado (ID o nombre) si existe."""
+    """opt_out is set, plus the given reason (ID or name) if it exists."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(MODEL, 'search', [SUBSCRIPTION_ID])
     if reasons_found is not None:
@@ -129,7 +124,7 @@ def test_remove_from_mailing_marks_opt_out(
 
 
 def test_remove_from_mailing_without_opt_out_unlinks(odoo: FakeOdoo) -> None:
-    """Con opt_out=False la suscripción se elimina."""
+    """With opt_out=False, the subscription is deleted."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(MODEL, 'search', [SUBSCRIPTION_ID])
     odoo.respond(MODEL, 'unlink', True)
@@ -145,7 +140,7 @@ def test_remove_from_mailing_without_opt_out_unlinks(odoo: FakeOdoo) -> None:
 
 
 def test_reactivate_subscription_clears_opt_out(odoo: FakeOdoo) -> None:
-    """Reactiva la suscripción y limpia la fecha y el motivo de baja."""
+    """The subscription is reactivated; opt-out date and reason cleared."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID, 'name': 'C'}])
     odoo.respond(MODEL, 'search', [SUBSCRIPTION_ID])
     odoo.respond(MODEL, 'write', True)
@@ -168,11 +163,11 @@ def test_reactivate_subscription_clears_opt_out(odoo: FakeOdoo) -> None:
 
 @pytest.mark.parametrize('method', sorted(CHANGES))
 def test_changes_without_contact_raise(odoo: FakeOdoo, method: str) -> None:
-    """Sin contacto con ese correo no se modifica nada."""
+    """Without a contact for that email, nothing is changed."""
     odoo.respond(CONTACT, 'search_read', [])
     subscription = MailingSubscription(**CREDENTIALS)
 
-    with pytest.raises(ApiException, match='no está registrado'):
+    with pytest.raises(OdooApiError, match='no está registrado'):
         CHANGES[method](subscription)
     assert odoo.calls_to(MODEL, 'search') == []
 
@@ -181,12 +176,12 @@ def test_changes_without_contact_raise(odoo: FakeOdoo, method: str) -> None:
 def test_changes_without_subscription_raise(
     odoo: FakeOdoo, method: str
 ) -> None:
-    """Sin suscripción a la lista no se modifica nada."""
+    """Without a subscription to the list, nothing is changed."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(MODEL, 'search', [])
     subscription = MailingSubscription(**CREDENTIALS)
 
-    with pytest.raises(ApiException, match='no tiene una suscripción'):
+    with pytest.raises(OdooApiError, match='no tiene una suscripción'):
         CHANGES[method](subscription)
     assert odoo.calls_to(MODEL, 'write') == []
     assert odoo.calls_to(MODEL, 'unlink') == []
@@ -196,7 +191,7 @@ def test_changes_without_subscription_raise(
 def test_is_subscription_active(
     odoo: FakeOdoo, *, opt_out: bool, active: bool
 ) -> None:
-    """La suscripción está activa si no está marcada como opt_out."""
+    """The subscription is active if it is not marked as opt_out."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(
         MODEL, 'search_read', [{'id': SUBSCRIPTION_ID, 'opt_out': opt_out}]
@@ -214,10 +209,10 @@ def test_is_subscription_active(
 def test_is_subscription_active_without_contact_raises(
     odoo: FakeOdoo,
 ) -> None:
-    """Sin contacto con ese correo es un error, no una baja."""
+    """A missing contact for that email is an error, not an opt-out."""
     odoo.respond(CONTACT, 'search_read', [])
 
-    with pytest.raises(ApiException, match='no tiene una suscripción'):
+    with pytest.raises(OdooApiError, match='no tiene una suscripción'):
         MailingSubscription(**CREDENTIALS).is_subscription_active(
             EMAIL, LIST_ID
         )
@@ -226,18 +221,18 @@ def test_is_subscription_active_without_contact_raises(
 def test_is_subscription_active_without_subscription_raises(
     odoo: FakeOdoo,
 ) -> None:
-    """Sin suscripción a la lista es un error, no una baja."""
+    """A missing subscription to the list is an error, not an opt-out."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(MODEL, 'search_read', [])
 
-    with pytest.raises(ApiException, match='No se encontró la suscripción'):
+    with pytest.raises(OdooApiError, match='No se encontró la suscripción'):
         MailingSubscription(**CREDENTIALS).is_subscription_active(
             EMAIL, LIST_ID
         )
 
 
 def test_get_emails_from_list_active_contacts(odoo: FakeOdoo) -> None:
-    """Entrega los contactos activos con su suscripción y motivo de baja."""
+    """Active contacts are returned with subscription and opt-out reason."""
     odoo.respond(
         MODEL,
         'search_read',
@@ -290,7 +285,7 @@ def test_get_emails_from_list_active_contacts(odoo: FakeOdoo) -> None:
 
 
 def test_get_emails_from_list_including_opted_out(odoo: FakeOdoo) -> None:
-    """Con include_opted_out incluye las bajas con su motivo."""
+    """With include_opted_out, opt-outs are included with their reason."""
     odoo.respond(
         MODEL,
         'search_read',
@@ -331,7 +326,7 @@ def test_get_emails_from_list_including_opted_out(odoo: FakeOdoo) -> None:
 
 
 def test_get_subscriptions_by_email(odoo: FakeOdoo) -> None:
-    """Entrega las listas activas del contacto con el motivo de baja."""
+    """The contact's active lists are returned with the opt-out reason."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(
         MODEL,
@@ -388,7 +383,7 @@ def test_get_subscriptions_by_email(odoo: FakeOdoo) -> None:
 def test_get_subscriptions_by_email_including_opted_out(
     odoo: FakeOdoo,
 ) -> None:
-    """Con include_opted_out no filtra las suscripciones dadas de baja."""
+    """With include_opted_out, opted-out subscriptions are not filtered."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(MODEL, 'search_read', [])
 
@@ -402,7 +397,7 @@ def test_get_subscriptions_by_email_including_opted_out(
 
 
 def test_get_subscriptions_by_email_without_contact(odoo: FakeOdoo) -> None:
-    """Sin contacto con ese correo entrega una lista vacía."""
+    """Without a contact for that email, an empty list is returned."""
     odoo.respond(CONTACT, 'search_read', [])
 
     subscriptions = MailingSubscription(

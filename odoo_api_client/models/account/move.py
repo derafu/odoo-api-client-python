@@ -1,13 +1,8 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de movimientos contables en Odoo."""
+"""Module for managing journal entries in Odoo."""
 
 from ... import (
     ApiBase,
-    ApiException,
+    OdooApiError,
     OdooKwargs,
     OdooParam,
     OdooRecord,
@@ -28,29 +23,26 @@ from .tax import AccountTax
 class AccountMove(ApiBase):
 
     """
-    Clase para interactuar con movimientos contables en Odoo.
+    Client for journal entries in Odoo.
 
-    Esta clase extiende de `ApiBase`, proporcionando métodos
-    específicos para operar con el modelo `account.move` en Odoo.
-    Además, incluye propiedades para interactuar con otros modelos
-    relevantes como `AccountPayment`, `AccountMoveLine`,
-    `AccountTax`, etc.
+    This class extends `ApiBase`, providing methods specific to the
+    `account.move` model in Odoo. It also includes properties for
+    working with other relevant models such as `AccountPayment`,
+    `AccountMoveLine`, `AccountTax`, etc.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base
+        class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base
+        class.
     """
 
     model = 'account.move'
 
     @property
     def res_user(self) -> ResUser:
-        """Instancia de ResUser con la misma conexión."""
+        """ResUser instance sharing the same connection."""
         if not hasattr(self, '_res_user'):
             self._res_user = ResUser(
                 self.client.api_host,
@@ -62,7 +54,7 @@ class AccountMove(ApiBase):
 
     @property
     def res_partner(self) -> ResPartner:
-        """Instancia de ResPartner con la misma conexión."""
+        """ResPartner instance sharing the same connection."""
         if not hasattr(self, '_res_partner'):
             self._res_partner = ResPartner(
                 self.client.api_host,
@@ -74,7 +66,7 @@ class AccountMove(ApiBase):
 
     @property
     def res_company(self) -> ResCompany:
-        """Instancia de ResCompany con la misma conexión."""
+        """ResCompany instance sharing the same connection."""
         if not hasattr(self, '_res_company'):
             self._res_company = ResCompany(
                 self.client.api_host,
@@ -86,7 +78,7 @@ class AccountMove(ApiBase):
 
     @property
     def res_country(self) -> ResCountry:
-        """Instancia de ResCountry con la misma conexión."""
+        """ResCountry instance sharing the same connection."""
         if not hasattr(self, '_res_country'):
             self._res_country = ResCountry(
                 self.client.api_host,
@@ -98,7 +90,7 @@ class AccountMove(ApiBase):
 
     @property
     def account_tax(self) -> AccountTax:
-        """Instancia de AccountTax con la misma conexión."""
+        """AccountTax instance sharing the same connection."""
         if not hasattr(self, '_account_tax'):
             self._account_tax = AccountTax(
                 self.client.api_host,
@@ -110,7 +102,7 @@ class AccountMove(ApiBase):
 
     @property
     def account_payment(self) -> AccountPayment:
-        """Instancia de AccountPayment con la misma conexión."""
+        """AccountPayment instance sharing the same connection."""
         if not hasattr(self, '_account_payment'):
             self._account_payment = AccountPayment(
                 self.client.api_host,
@@ -122,7 +114,7 @@ class AccountMove(ApiBase):
 
     @property
     def account_move_line(self) -> AccountMoveLine:
-        """Instancia de AccountMoveLine con la misma conexión."""
+        """AccountMoveLine instance sharing the same connection."""
         if not hasattr(self, '_account_move_line'):
             self._account_move_line = AccountMoveLine(
                 self.client.api_host,
@@ -134,7 +126,7 @@ class AccountMove(ApiBase):
 
     @property
     def product_template(self) -> ProductTemplate:
-        """Instancia de ProductTemplate con la misma conexión."""
+        """ProductTemplate instance sharing the same connection."""
         if not hasattr(self, '_product_template'):
             self._product_template = ProductTemplate(
                 self.client.api_host,
@@ -146,7 +138,7 @@ class AccountMove(ApiBase):
 
     @property
     def mail_message(self) -> MailMessage:
-        """Instancia de MailMessage con la misma conexión."""
+        """MailMessage instance sharing the same connection."""
         if not hasattr(self, '_mail_message'):
             self._mail_message = MailMessage(
                 self.client.api_host,
@@ -156,7 +148,7 @@ class AccountMove(ApiBase):
             )
         return self._mail_message
 
-    # sección de métodos personalizado de la clase
+    # custom methods of the class
     def get_account_move(
         self,
         account_id: int | str,
@@ -167,26 +159,27 @@ class AccountMove(ApiBase):
         action_data_payment: OdooKwargs | None = None,
     ) -> OdooRecord:
         """
-        Obtiene información de un movimiento contable.
+        Get the information of a journal entry.
 
-        Incluye líneas, productos, cliente, empresa y pagos asociados.
+        Includes the related lines, products, customer, company and
+        payments.
 
-        :param int account_id: ID del movimiento contable.
-        :param dict action_data_account: Datos adicionales para la
-            acción en el movimiento contable (opcional).
-        :param dict action_data_account_line: Datos adicionales para
-            las líneas del movimiento contable (opcional).
-        :param dict action_data_product: Datos adicionales para la
-            acción en los productos asociados (opcional).
-        :param dict action_data_company: Datos adicionales para la
-            acción en la empresa asociada (opcional).
-        :param dict action_data_payment: Datos adicionales para la
-            acción en el pago asociado (opcional).
-        :return: Diccionario con la información detallada del
-            movimiento contable.
+        :param int account_id: ID of the journal entry.
+        :param dict action_data_account: Additional data for the action
+            on the journal entry (optional).
+        :param dict action_data_account_line: Additional data for the
+            journal entry lines (optional).
+        :param dict action_data_product: Additional data for the action
+            on the related products (optional).
+        :param dict action_data_company: Additional data for the action
+            on the related company (optional).
+        :param dict action_data_payment: Additional data for the action
+            on the related payment (optional).
+        :return: Dictionary with the detailed information of the
+            journal entry.
         :rtype: OdooRecord
-        :raises ApiException: Si no se encuentra información asociada
-            a la ID proporcionada.
+        :raises OdooApiError: If no information is found for the given
+            ID.
         """
         if action_data_account is None:
             action_data_account = {}
@@ -200,19 +193,19 @@ class AccountMove(ApiBase):
             action_data_payment = {}
         accounts = self.read([int(account_id)], action_data_account)
         if not accounts:
-            raise ApiException(
+            raise OdooApiError(
                 f'No se encontró información asociada a la ID -> {account_id}'
             )
         account = accounts[0]
 
-        # Obtener el detalle del documento
+        # Get the document lines
         domains_account_line = [['move_id', '=', account['id']]]
         lines = self.account_move_line.search_read(
             domains_account_line, action_data=action_data_account_line
         )
         account['lines'] = list[OdooValue](lines)
 
-        # obtener información del producto
+        # get the product information
         for line in lines:
             product_id = many2one_id(line['product_id'])
             if product_id is not None:
@@ -231,7 +224,7 @@ class AccountMove(ApiBase):
                     if tax:
                         taxes.append(tax[0])
 
-        # Agregar información del cliente
+        # Add the customer information
         partner_id = many2one_id(account.get('partner_id'))
         if partner_id is not None:
             partner = self.res_partner.read([partner_id])
@@ -246,7 +239,7 @@ class AccountMove(ApiBase):
                     if parent:
                         partner[0]['parent'] = parent[0]
 
-        # Agregar información de la empresa proveedora
+        # Add the supplier company information
         company_id = many2one_id(account.get('company_id'))
         if company_id is not None:
             company = self.res_company.read(
@@ -255,7 +248,7 @@ class AccountMove(ApiBase):
             if company:
                 account['company'] = company[0]
 
-        # Agregar información del pago
+        # Add the payment information
         payment_id = many2one_id(account.get('payment_id'))
         if payment_id is not None:
             payment = self.account_payment.read(

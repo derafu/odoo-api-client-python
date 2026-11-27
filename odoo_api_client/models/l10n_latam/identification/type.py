@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para tipos de identificación en localización LATAM."""
+"""Module for identification types in the LATAM localization."""
 
 from .... import ApiBase
 
@@ -11,18 +6,17 @@ from .... import ApiBase
 class L10nLatamIdentificationType(ApiBase):
 
     """
-    Clase para interactuar con tipos de identificación LATAM.
+    Client for LATAM identification types in Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para operar con el modelo
-    `l10n_latam.identification.type` en Odoo. Se utiliza para
-    gestionar los tipos de identificación personal o empresarial
-    usados en los países de América Latina.
+    This class extends `ApiBase`, providing functionality specific to
+    the `l10n_latam.identification.type` model in Odoo. It is used to
+    manage the personal or business identification types used in
+    Latin American countries.
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model = 'l10n_latam.identification.type'

@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de seguidores en Odoo."""
+"""Module for managing followers in Odoo."""
 
 from collections.abc import Sequence
 
@@ -15,33 +10,30 @@ from ..res.user import ResUser
 class MailFollowers(ApiBase):
 
     """
-    Clase para gestionar seguidores (followers) en Odoo.
+    Client for followers in Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para interactuar con el modelo `mail.followers` en
-    Odoo. Permite agregar y remover seguidores de diversos modelos
-    como tickets de Helpdesk, registros de clientes y otros.
+    This class extends `ApiBase`, providing functionality specific to
+    the `mail.followers` model in Odoo. It allows adding and removing
+    followers on various models such as Helpdesk tickets, customer
+    records and others.
 
-    La clase facilita la administración de la participación y
-    seguimiento en distintos registros de Odoo, permitiendo una
-    gestión detallada de quién recibe notificaciones y
-    actualizaciones.
+    The class makes it easier to manage participation and following
+    on different Odoo records, allowing fine-grained control over who
+    receives notifications and updates.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base
+        class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base
+        class.
     """
 
     model = 'mail.followers'
 
     @property
     def res_user(self) -> ResUser:
-        """Instancia de ResUser con la misma conexión."""
+        """ResUser instance sharing the same connection."""
         if not hasattr(self, '_res_user'):
             self._res_user = ResUser(
                 self.client.api_host,
@@ -53,7 +45,7 @@ class MailFollowers(ApiBase):
 
     @property
     def res_partner(self) -> ResPartner:
-        """Instancia de ResPartner con la misma conexión."""
+        """ResPartner instance sharing the same connection."""
         if not hasattr(self, '_res_partner'):
             self._res_partner = ResPartner(
                 self.client.api_host,
@@ -67,18 +59,18 @@ class MailFollowers(ApiBase):
         self, res_model: str, res_id: int, partner_id: int
     ) -> bool:
         """
-        Remueve un seguidor de un registro específico en Odoo.
+        Remove a follower from a specific record in Odoo.
 
-        Este método busca y elimina un seguidor basado en el modelo,
-        ID del registro y ID del partner.
+        This method finds and deletes a follower based on the model,
+        the record ID and the partner ID.
 
-        :param str res_model: Modelo del registro al cual está
-            asociado el seguidor.
-        :param int res_id: ID del registro del cual se va a remover
-            el seguidor.
-        :param int partner_id: ID del seguidor (partner) a remover.
-        :return: True si el seguidor fue removido con éxito, False de
-            lo contrario.
+        :param str res_model: Model of the record the follower is
+            associated with.
+        :param int res_id: ID of the record the follower will be
+            removed from.
+        :param int partner_id: ID of the follower (partner) to remove.
+        :return: True if the follower was removed successfully, False
+            otherwise.
         :rtype: bool
         """
         follower_record = self.search(
@@ -88,7 +80,7 @@ class MailFollowers(ApiBase):
                 ['partner_id', '=', partner_id],
             ]
         )
-        # Si se encontró el seguidor, eliminarlo
+        # If the follower was found, delete it
         if follower_record:
             self.unlink(domains=follower_record)
             return True
@@ -98,21 +90,20 @@ class MailFollowers(ApiBase):
         self, res_model: str, res_id: int, partner_id: int
     ) -> list[OdooRecord]:
         """
-        Agrega un seguidor a un registro específico en Odoo.
+        Add a follower to a specific record in Odoo.
 
-        Este método crea un nuevo registro de seguidor asociándolo con
-        un modelo específico y un ID de registro, basado en el ID del
-        partner.
+        This method creates a new follower record, associating it with
+        a specific model and record ID, based on the partner ID.
 
-        :param str res_model: Modelo del registro al cual se va a
-            asociar el seguidor.
-        :param int res_id: ID del registro al cual se va a agregar el
-            seguidor.
-        :param int partner_id: ID del seguidor (partner) a agregar.
-        :return: Información del registro del seguidor creado.
+        :param str res_model: Model of the record the follower will be
+            associated with.
+        :param int res_id: ID of the record the follower will be added
+            to.
+        :param int partner_id: ID of the follower (partner) to add.
+        :return: Information of the created follower record.
         :rtype: list[OdooRecord]
         """
-        # Crear el seguidor para el modelo y registro especificados
+        # Create the follower for the given model and record
         follower_data: dict[str, OdooParam] = {
             'res_model': res_model,
             'res_id': res_id,
@@ -125,19 +116,18 @@ class MailFollowers(ApiBase):
         self, res_model: str, res_id: int, users_id: Sequence[int]
     ) -> list[OdooRecord]:
         """
-        Remueve un seguidor de un registro específico en Odoo.
+        Remove a follower from a specific record in Odoo.
 
-        Este método busca y elimina un seguidor basado en el modelo,
-        ID del registro y ID del usuario. Los usuarios que no existen
-        o no tienen partner se omiten.
+        This method finds and deletes a follower based on the model,
+        the record ID and the user ID. Users that do not exist or have
+        no partner are skipped.
 
-        :param str res_model: Modelo del registro al cual está
-            asociado el seguidor.
-        :param int res_id: ID del registro del cual se va a remover
-            el seguidor.
-        :param list users_id:  Listado de IDs los usuarios a
-            eliminar.
-        :return: list Listado con los usuarios removidos.
+        :param str res_model: Model of the record the follower is
+            associated with.
+        :param int res_id: ID of the record the follower will be
+            removed from.
+        :param list users_id:  List of IDs of the users to remove.
+        :return: list List of the removed users.
         :rtype: list[OdooRecord]
         """
         users_removed: list[OdooRecord] = []
@@ -163,19 +153,18 @@ class MailFollowers(ApiBase):
         self, res_model: str, res_id: int, partners_id: Sequence[int]
     ) -> list[OdooRecord]:
         """
-        Remueve un seguidor de un registro específico en Odoo.
+        Remove a follower from a specific record in Odoo.
 
-        Este método busca y elimina un seguidor basado en el modelo,
-        ID del registro y ID del partner. Los partners que no existen
-        se omiten.
+        This method finds and deletes a follower based on the model,
+        the record ID and the partner ID. Partners that do not exist
+        are skipped.
 
-        :param str res_model: Modelo del registro al cual está
-            asociado el seguidor.
-        :param int res_id: ID del registro del cual se va a remover
-            el seguidor.
-        :param list partners_id:  Listado de IDs de partner a
-            eliminar.
-        :return: list Listado con los partners removidos.
+        :param str res_model: Model of the record the follower is
+            associated with.
+        :param int res_id: ID of the record the follower will be
+            removed from.
+        :param list partners_id:  List of partner IDs to remove.
+        :return: list List of the removed partners.
         :rtype: list[OdooRecord]
         """
         partner_removed: list[OdooRecord] = []

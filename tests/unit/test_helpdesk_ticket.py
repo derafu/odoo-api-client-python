@@ -1,15 +1,10 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de HelpdeskTicket.create_ticket."""
+"""Tests for HelpdeskTicket.create_ticket."""
 
 import base64
 
 import pytest
 
-from odoo_api_client import ApiException
+from odoo_api_client import OdooApiError
 from odoo_api_client.models.helpdesk.helpdesk_ticket import HelpdeskTicket
 from tests.unit.fake_odoo import CREDENTIALS, FakeOdoo
 
@@ -25,7 +20,7 @@ EMAIL = 'Cliente@Example.com'
 def test_create_ticket_with_existing_partner_and_attachment(
     odoo: FakeOdoo,
 ) -> None:
-    """Usa el partner existente, la etiqueta del tema y crea el adjunto."""
+    """The existing partner and topic tag are used and the file is attached."""
     content = base64.b64encode(b'contenido')
     odoo.respond('res.partner', 'search', [PARTNER_ID])
     odoo.respond('helpdesk.team', 'search', [TEAM_ID])
@@ -73,7 +68,7 @@ def test_create_ticket_with_existing_partner_and_attachment(
 def test_create_ticket_creates_partner_and_keeps_extra_tags(
     odoo: FakeOdoo,
 ) -> None:
-    """Crea el partner si no existe y respeta las etiquetas indicadas."""
+    """The partner is created if missing and the given tags are kept."""
     odoo.respond('res.partner', 'search', [])
     odoo.respond('res.partner', 'create', PARTNER_ID)
     odoo.respond('helpdesk.team', 'search', [TEAM_ID])
@@ -112,11 +107,11 @@ def test_create_ticket_creates_partner_and_keeps_extra_tags(
 
 
 def test_create_ticket_with_team_not_found_raises(odoo: FakeOdoo) -> None:
-    """Sin el equipo no se crea el ticket."""
+    """Without the team, the ticket is not created."""
     odoo.respond('res.partner', 'search', [PARTNER_ID])
     odoo.respond('helpdesk.team', 'search', [])
 
-    with pytest.raises(ApiException, match=f'equipo del ID {TEAM_ID}'):
+    with pytest.raises(OdooApiError, match=f'equipo del ID {TEAM_ID}'):
         HelpdeskTicket(**CREDENTIALS).create_ticket(
             'Cliente', EMAIL, TOPIC, 'Asunto', 'Mensaje', TEAM_ID
         )
@@ -124,13 +119,13 @@ def test_create_ticket_with_team_not_found_raises(odoo: FakeOdoo) -> None:
 
 
 def test_create_ticket_not_read_raises(odoo: FakeOdoo) -> None:
-    """Si el ticket creado no se puede leer, es un error."""
+    """A created ticket that cannot be read is an error."""
     odoo.respond('res.partner', 'search', [PARTNER_ID])
     odoo.respond('helpdesk.team', 'search', [TEAM_ID])
     odoo.respond('helpdesk.ticket', 'create', TICKET_ID)
     odoo.respond('helpdesk.ticket', 'read', [])
 
-    with pytest.raises(ApiException, match=f'creado con ID {TICKET_ID}'):
+    with pytest.raises(OdooApiError, match=f'creado con ID {TICKET_ID}'):
         HelpdeskTicket(**CREDENTIALS).create_ticket(
             'Cliente', EMAIL, TOPIC, 'Asunto', 'Mensaje', TEAM_ID
         )

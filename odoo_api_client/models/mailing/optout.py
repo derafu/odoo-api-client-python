@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestionar motivos de exclusión de mailing."""
+"""Module for managing mailing opt-out reasons."""
 
 from ... import ApiBase, OdooRecord
 
@@ -11,37 +6,35 @@ from ... import ApiBase, OdooRecord
 class MailingSubscriptionOptout(ApiBase):
 
     """
-    Clase para gestionar motivos de exclusión de mailing.
+    Client for managing mailing opt-out reasons.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para interactuar con el modelo
-    `mailing.subscription.optout` en Odoo. Permite obtener los
-    motivos de exclusión disponibles cuando los usuarios se dan de
-    baja de listas de correo.
+    This class extends `ApiBase`, providing functionality specific to
+    the `mailing.subscription.optout` model in Odoo. It allows
+    retrieving the opt-out reasons available when users unsubscribe
+    from mailing lists.
 
-    Los motivos de exclusión típicamente incluyen opciones como "Ya
-    no me interesa", "Recibo demasiados correos", "Otro", etc.
+    Opt-out reasons typically include options such as "I'm no longer
+    interested", "I receive too many emails", "Other", etc.
 
-    :param str api_host: Host de la API. Se obtiene de la clase base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base
+        class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base
+        class.
     """
 
     model = 'mailing.subscription.optout'
 
     def get_all_reasons(self) -> list[OdooRecord]:
         """
-        Obtiene todos los motivos de exclusión disponibles.
+        Get all available opt-out reasons.
 
-        :return: Lista de diccionarios con la información de cada
-            motivo. Cada diccionario contiene: 'id', 'name'.
+        :return: List of dictionaries with each reason's information.
+            Each dictionary contains: 'id', 'name'.
         :rtype: list[OdooRecord]
         """
-        # Usar búsqueda de IDs mayores a 0 para obtener todos.
+        # Search for IDs greater than 0 to get them all.
         reasons = self.search_read(
             [['id', '>', 0]],
             action_data={'fields': ['id', 'name'], 'order': 'sequence, id'},
@@ -50,11 +43,11 @@ class MailingSubscriptionOptout(ApiBase):
 
     def find_by_name(self, name: str) -> list[OdooRecord]:
         """
-        Busca un motivo de exclusión por su nombre.
+        Find an opt-out reason by name.
 
-        :param str name: Nombre del motivo a buscar (puede ser parcial,
-            no es case-sensitive).
-        :return: Lista de motivos que coinciden con el nombre buscado.
+        :param str name: Name of the reason to search for (may be
+            partial, case-insensitive).
+        :return: List of reasons matching the given name.
         :rtype: list[OdooRecord]
         """
         reasons = self.search_read(

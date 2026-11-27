@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de países en Odoo."""
+"""Module for managing countries in Odoo."""
 
 from ... import ApiBase
 
@@ -11,17 +6,16 @@ from ... import ApiBase
 class ResCountry(ApiBase):
 
     """
-    Clase para interactuar con países en Odoo.
+    Client for countries in Odoo.
 
-    Extiende `ApiBase`, proporcionando funcionalidades para trabajar
-    con el modelo `res.country`. Se utiliza para gestionar
-    información relacionada con los países, incluyendo nombres,
-    códigos y configuraciones regionales.
+    Extends `ApiBase`, providing functionality to work with the
+    `res.country` model. It is used to manage country-related
+    information, including names, codes and regional settings.
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model = 'res.country'

@@ -1,13 +1,8 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de pedidos de venta en Odoo."""
+"""Module for managing sales orders in Odoo."""
 
 from ... import (
     ApiBase,
-    ApiException,
+    OdooApiError,
     OdooKwargs,
     OdooParam,
     OdooRecord,
@@ -26,26 +21,25 @@ from .order_line import SaleOrderLine
 class SaleOrder(ApiBase):
 
     """
-    Clase para interactuar con pedidos de venta en Odoo.
+    Client for sales orders in Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para operar con el modelo `sale.order` en Odoo. Se
-    utiliza para gestionar pedidos de venta, incluyendo la creación,
-    consulta y manipulación de estos pedidos, así como el acceso a
-    detalles relacionados como líneas de pedido, información de
-    clientes y empresas.
+    This class extends `ApiBase`, providing functionality specific to
+    the `sale.order` model in Odoo. It is used to manage sales orders,
+    including creating, querying and manipulating them, as well as
+    accessing related details such as order lines and customer and
+    company information.
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model = 'sale.order'
 
     @property
     def res_partner(self) -> ResPartner:
-        """Instancia de ResPartner con la misma conexión."""
+        """ResPartner instance sharing the same connection."""
         if not hasattr(self, '_res_partner'):
             self._res_partner = ResPartner(
                 self.client.api_host,
@@ -57,7 +51,7 @@ class SaleOrder(ApiBase):
 
     @property
     def res_company(self) -> ResCompany:
-        """Instancia de ResCompany con la misma conexión."""
+        """ResCompany instance sharing the same connection."""
         if not hasattr(self, '_res_company'):
             self._res_company = ResCompany(
                 self.client.api_host,
@@ -69,7 +63,7 @@ class SaleOrder(ApiBase):
 
     @property
     def account_tax(self) -> AccountTax:
-        """Instancia de AccountTax con la misma conexión."""
+        """AccountTax instance sharing the same connection."""
         if not hasattr(self, '_account_tax'):
             self._account_tax = AccountTax(
                 self.client.api_host,
@@ -81,7 +75,7 @@ class SaleOrder(ApiBase):
 
     @property
     def product_template(self) -> ProductTemplate:
-        """Instancia de ProductTemplate con la misma conexión."""
+        """ProductTemplate instance sharing the same connection."""
         if not hasattr(self, '_product_template'):
             self._product_template = ProductTemplate(
                 self.client.api_host,
@@ -93,7 +87,7 @@ class SaleOrder(ApiBase):
 
     @property
     def sale_order_line(self) -> SaleOrderLine:
-        """Instancia de SaleOrderLine con la misma conexión."""
+        """SaleOrderLine instance sharing the same connection."""
         if not hasattr(self, '_sale_order_line'):
             self._sale_order_line = SaleOrderLine(
                 self.client.api_host,
@@ -105,7 +99,7 @@ class SaleOrder(ApiBase):
 
     @property
     def mail_message(self) -> MailMessage:
-        """Instancia de MailMessage con la misma conexión."""
+        """MailMessage instance sharing the same connection."""
         if not hasattr(self, '_mail_message'):
             self._mail_message = MailMessage(
                 self.client.api_host,
@@ -117,7 +111,7 @@ class SaleOrder(ApiBase):
 
     @property
     def payment_transaction(self) -> PaymentTransaction:
-        """Instancia de PaymentTransaction con la misma conexión."""
+        """PaymentTransaction instance sharing the same connection."""
         if not hasattr(self, '_payment_transaction'):
             self._payment_transaction = PaymentTransaction(
                 self.client.api_host,
@@ -127,7 +121,7 @@ class SaleOrder(ApiBase):
             )
         return self._payment_transaction
 
-    # sección de métodos personalizado de la clase
+    # custom methods of the class
     def get_sale_order(
         self,
         sale_id: int | str,
@@ -137,25 +131,25 @@ class SaleOrder(ApiBase):
         action_data_company: OdooKwargs | None = None,
     ) -> OdooRecord:
         """
-        Obtiene un pedido de venta por ID.
+        Get a sales order by ID.
 
-        Incluye detalles adicionales como líneas de pedido e
-        información de productos.
+        Includes additional details such as the order lines and the
+        product information.
 
-        :param int sale_id: ID del pedido de venta.
-        :param dict action_data_sale: Datos adicionales para la
-            acción en el pedido de venta (opcional).
-        :param dict action_data_sale_line: Datos adicionales para las
-            líneas del pedido de venta (opcional).
-        :param dict action_data_product: Datos adicionales para los
-            productos (opcional).
-        :param dict action_data_company: Datos adicionales para la
-            empresa (opcional).
-        :return: Diccionario con la información detallada del pedido
-            de venta.
+        :param int sale_id: ID of the sales order.
+        :param dict action_data_sale: Additional data for the action on
+            the sales order (optional).
+        :param dict action_data_sale_line: Additional data for the
+            sales order lines (optional).
+        :param dict action_data_product: Additional data for the
+            products (optional).
+        :param dict action_data_company: Additional data for the
+            company (optional).
+        :return: Dictionary with the detailed information of the sales
+            order.
         :rtype: OdooRecord
-        :raises ApiException: Si no se encuentra información asociada
-            al ID proporcionado.
+        :raises OdooApiError: If no information is found for the given
+            ID.
         """
         if action_data_sale is None:
             action_data_sale = {}
@@ -167,19 +161,19 @@ class SaleOrder(ApiBase):
             action_data_company = {}
         sales = self.read([int(sale_id)], action_data=action_data_sale)
         if not sales:
-            raise ApiException(
+            raise OdooApiError(
                 f'No se encontro información asocidada a la ID -> {sale_id}'
             )
         sale = sales[0]
 
-        # obtener el detalle del documento
+        # get the document lines
         domains_sale_line = [['order_id', '=', sale['id']]]
         lines = self.sale_order_line.search_read(
             domains_sale_line, action_data=action_data_sale_line
         )
         sale['lines'] = list[OdooValue](lines)
 
-        # obtener información del producto
+        # get the product information
         for line in lines:
             product_id = many2one_id(line['product_id'])
             if product_id is not None:
@@ -198,7 +192,7 @@ class SaleOrder(ApiBase):
                     if tax:
                         taxes.append(tax[0])
 
-        # Agrega información del cliente
+        # Add the customer information
         partner_id = many2one_id(sale.get('partner_id'))
         if partner_id is not None:
             partner = self.res_partner.read([partner_id])
@@ -210,7 +204,7 @@ class SaleOrder(ApiBase):
                     if parent:
                         sale['partner'] = parent[0]
 
-        # obtener información de la empresa proveedora
+        # get the supplier company information
         company_id = many2one_id(sale.get('company_id'))
         if company_id is not None:
             company = self.res_company.read(
@@ -220,7 +214,7 @@ class SaleOrder(ApiBase):
                 sale['company'] = company[0]
         transactions: list[OdooValue] = []
         sale['transactions'] = transactions
-        # agregar información de pagos
+        # add the payment information
         transaction_ids = sale['transaction_ids']
         if isinstance(transaction_ids, list):
             for transaction_id in transaction_ids:

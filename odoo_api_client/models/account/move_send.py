@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para envío de movimientos contables en Odoo."""
+"""Module for sending journal entries in Odoo."""
 
 from ... import ApiBase
 
@@ -11,27 +6,22 @@ from ... import ApiBase
 class AccountMoveSend(ApiBase):
 
     """
-    Clase para interactuar con envío de movimientos contables.
+    Client for sending journal entries in Odoo.
 
-    Esta clase hereda de `ApiBase`, utilizando su funcionalidad para
-    conectar y operar con la API de Odoo. Está específicamente
-    enfocada en el modelo `account.move.send`, que se utiliza para
-    gestionar el envío de facturas o movimientos contables en Odoo,
-    permitiendo acciones como la preparación y envío por correo
-    electrónico de estos documentos.
+    This class inherits from `ApiBase`, using its functionality to
+    connect to and operate on the Odoo API. It focuses specifically on
+    the `account.move.send` model, which is used to manage sending
+    invoices or journal entries in Odoo, allowing actions such as
+    preparing these documents and sending them by email.
 
-    A través de esta clase, se pueden automatizar tareas como el
-    envío de facturas a clientes, integrando la funcionalidad de Odoo
-    en aplicaciones externas o procesos automatizados.
+    With this class, tasks such as sending invoices to customers can be
+    automated, integrating Odoo functionality into external
+    applications or automated processes.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base class.
     """
 
     model = 'account.move.send'

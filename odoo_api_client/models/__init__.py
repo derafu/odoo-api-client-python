@@ -1,6 +1,1 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Modelos de Odoo para el cliente de API."""
+"""Odoo models for the API client."""

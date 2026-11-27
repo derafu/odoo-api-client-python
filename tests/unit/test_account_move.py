@@ -1,13 +1,8 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de AccountMove.get_account_move."""
+"""Tests for AccountMove.get_account_move."""
 
 import pytest
 
-from odoo_api_client import ApiException
+from odoo_api_client import OdooApiError
 from odoo_api_client.models.account.move import AccountMove
 from tests.unit.fake_odoo import CREDENTIALS, FakeOdoo
 
@@ -23,7 +18,7 @@ TAX_ID = 60
 
 
 def test_get_account_move_includes_related_records(odoo: FakeOdoo) -> None:
-    """Agrega líneas, productos, impuestos, cliente, empresa y pago."""
+    """Lines, products, taxes, customer, company and payment are added."""
     odoo.respond(
         'account.move',
         'read',
@@ -99,7 +94,7 @@ def test_get_account_move_includes_related_records(odoo: FakeOdoo) -> None:
 def test_get_account_move_omits_related_records_not_found(
     odoo: FakeOdoo,
 ) -> None:
-    """Si el producto, padre, empresa o pago no existen, se omiten."""
+    """A missing product, parent, company or payment is omitted."""
     odoo.respond(
         'account.move',
         'read',
@@ -147,7 +142,7 @@ def test_get_account_move_omits_related_records_not_found(
 
 
 def test_get_account_move_without_relations(odoo: FakeOdoo) -> None:
-    """Sin cliente, empresa ni pago, no se consultan esos modelos."""
+    """Without customer, company or payment, those models are not queried."""
     odoo.respond(
         'account.move',
         'read',
@@ -172,7 +167,7 @@ def test_get_account_move_without_relations(odoo: FakeOdoo) -> None:
 
 
 def test_get_account_move_partner_not_found(odoo: FakeOdoo) -> None:
-    """Si el cliente no existe, el movimiento no lo incluye."""
+    """If the customer does not exist, the move omits it."""
     odoo.respond(
         'account.move', 'read', [{'id': MOVE_ID, 'partner_id': [PARTNER_ID]}]
     )
@@ -185,17 +180,17 @@ def test_get_account_move_partner_not_found(odoo: FakeOdoo) -> None:
 
 
 def test_get_account_move_not_found_raises(odoo: FakeOdoo) -> None:
-    """Si el movimiento no existe, es un error."""
+    """A move that does not exist is an error."""
     odoo.respond('account.move', 'read', [])
 
-    with pytest.raises(ApiException, match=f'ID -> {MOVE_ID}'):
+    with pytest.raises(OdooApiError, match=f'ID -> {MOVE_ID}'):
         AccountMove(**CREDENTIALS).get_account_move(MOVE_ID)
 
 
 def test_get_account_move_sends_each_option_to_its_model(
     odoo: FakeOdoo,
 ) -> None:
-    """Cada action_data llega a la lectura del modelo que corresponde."""
+    """Each action_data reaches the read of the matching model."""
     odoo.respond(
         'account.move',
         'read',
@@ -233,7 +228,7 @@ def test_get_account_move_sends_each_option_to_its_model(
         action_data_payment={'fields': ['payment']},
     )
 
-    # Un impuesto que no existe no se agrega a la línea.
+    # A tax that does not exist is not added to the line.
     lines = move['lines']
     assert isinstance(lines, list)
     assert lines[0] == {

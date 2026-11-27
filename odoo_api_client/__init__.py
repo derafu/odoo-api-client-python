@@ -1,14 +1,9 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
 """
-Cliente de API para Odoo en Python.
+Odoo API client for Python.
 
-Este paquete proporciona clases y utilidades para interactuar con la API
-de Odoo mediante XML-RPC, facilitando operaciones CRUD y consultas en
-modelos de Odoo.
+This package provides classes and utilities to interact with the Odoo
+API through XML-RPC, making CRUD operations and queries on Odoo models
+easier.
 """
 
 import time
@@ -21,14 +16,14 @@ type OdooValue = (
     bool | int | float | str | list[OdooValue] | dict[str, OdooValue] | None
 )
 """
-Valor entregado por Odoo mediante XML-RPC.
+Value returned by Odoo through XML-RPC.
 
-Los campos vacíos llegan como ``False`` y los many2one como
-``[id, nombre]``.
+Empty fields arrive as ``False`` and many2one fields as
+``[id, name]``.
 """
 
 type OdooRecord = dict[str, OdooValue]
-"""Registro de Odoo: diccionario con el nombre del campo y su valor."""
+"""Odoo record: a dictionary mapping each field name to its value."""
 
 type OdooParam = (
     bool
@@ -39,21 +34,21 @@ type OdooParam = (
     | Mapping[str, OdooParam]
     | None
 )
-"""Valor que se puede enviar a Odoo mediante XML-RPC."""
+"""Value that can be sent to Odoo through XML-RPC."""
 
 type OdooDomain = Sequence[OdooParam]
-"""Dominio de búsqueda (``[['campo', '=', valor]]``) o listado de IDs."""
+"""Search domain (``[['field', '=', value]]``) or list of IDs."""
 
 type OdooKwargs = Mapping[str, OdooParam]
-"""Argumentos con nombre de una acción (``fields``, ``limit``, etc.)."""
+"""Keyword arguments of an action (``fields``, ``limit``, etc.)."""
 
 
 def _is_list(value: object) -> TypeIs[list[object]]:
     """
-    Indica si un valor sin tipo conocido es una lista.
+    Check whether a value of unknown type is a list.
 
-    :param object value: Valor a revisar.
-    :return: Si el valor es una lista.
+    :param object value: Value to check.
+    :return: Whether the value is a list.
     :rtype: bool
     """
     return isinstance(value, list)
@@ -61,10 +56,10 @@ def _is_list(value: object) -> TypeIs[list[object]]:
 
 def _is_dict(value: object) -> TypeIs[dict[object, object]]:
     """
-    Indica si un valor sin tipo conocido es un diccionario.
+    Check whether a value of unknown type is a dictionary.
 
-    :param object value: Valor a revisar.
-    :return: Si el valor es un diccionario.
+    :param object value: Value to check.
+    :return: Whether the value is a dictionary.
     :rtype: bool
     """
     return isinstance(value, dict)
@@ -72,10 +67,10 @@ def _is_dict(value: object) -> TypeIs[dict[object, object]]:
 
 def _is_int(value: object) -> TypeIs[int]:
     """
-    Indica si un valor es un entero (``bool`` no se considera entero).
+    Check whether a value is an integer (``bool`` does not count).
 
-    :param object value: Valor a revisar.
-    :return: Si el valor es un entero.
+    :param object value: Value to check.
+    :return: Whether the value is an integer.
     :rtype: bool
     """
     return isinstance(value, int) and not isinstance(value, bool)
@@ -83,13 +78,13 @@ def _is_int(value: object) -> TypeIs[int]:
 
 def _to_odoo_value(value: object) -> OdooValue:
     """
-    Valida una respuesta de XML-RPC y la entrega con su tipo.
+    Validate an XML-RPC response and return it typed.
 
-    :param object value: Respuesta de Odoo.
-    :return: La misma respuesta, con tipo.
+    :param object value: Response from Odoo.
+    :return: The same response, typed.
     :rtype: OdooValue
-    :raises ApiException: Si la respuesta contiene un valor que Odoo no
-        entrega mediante XML-RPC.
+    :raises OdooApiError: If the response contains a value that Odoo
+        does not send through XML-RPC.
     """
     if value is None or isinstance(value, bool | int | float | str):
         return value
@@ -99,25 +94,25 @@ def _to_odoo_value(value: object) -> OdooValue:
         record: OdooRecord = {}
         for key, item in value.items():
             if not isinstance(key, str):
-                raise ApiException(
+                raise OdooApiError(
                     'Odoo entregó un registro con un campo que no es texto.'
                 )
             record[key] = _to_odoo_value(item)
         return record
-    raise ApiException(
+    raise OdooApiError(
         f'Odoo entregó un valor de tipo no soportado: {type(value).__name__}.'
     )
 
 
 def _to_xmlrpc(value: OdooParam) -> OdooValue:
     """
-    Convierte un valor a enviar a Odoo a listas y diccionarios.
+    Convert a value to send to Odoo into lists and dictionaries.
 
-    XML-RPC solo envía listas, tuplas y diccionarios, por lo que otras
-    secuencias o mapeos se convierten.
+    XML-RPC only sends lists, tuples and dictionaries, so other
+    sequences or mappings are converted.
 
-    :param OdooParam value: Valor a enviar.
-    :return: El valor con listas y diccionarios.
+    :param OdooParam value: Value to send.
+    :return: The value with lists and dictionaries.
     :rtype: OdooValue
     """
     if value is None or isinstance(value, bool | int | float | str):
@@ -129,12 +124,11 @@ def _to_xmlrpc(value: OdooParam) -> OdooValue:
 
 def many2one_id(value: OdooValue) -> int | None:
     """
-    Obtiene el ID de un campo many2one de Odoo.
+    Get the ID of an Odoo many2one field.
 
-    :param OdooValue value: Valor del campo (``[id, nombre]`` o
-        ``False`` si está vacío).
-    :return: ID del registro relacionado, o None si el campo está
-        vacío.
+    :param OdooValue value: Field value (``[id, name]``, or ``False``
+        if empty).
+    :return: ID of the related record, or None if the field is empty.
     :rtype: int | None
     """
     if isinstance(value, list) and value and _is_int(value[0]):
@@ -144,12 +138,12 @@ def many2one_id(value: OdooValue) -> int | None:
 
 def many2one_name(value: OdooValue) -> str | None:
     """
-    Obtiene el nombre de un campo many2one de Odoo.
+    Get the name of an Odoo many2one field.
 
-    :param OdooValue value: Valor del campo (``[id, nombre]`` o
-        ``False`` si está vacío).
-    :return: Nombre del registro relacionado, o None si el campo está
-        vacío.
+    :param OdooValue value: Field value (``[id, name]``, or ``False``
+        if empty).
+    :return: Name of the related record, or None if the field is
+        empty.
     :rtype: str | None
     """
     if isinstance(value, list) and len(value) > 1:
@@ -161,32 +155,32 @@ def many2one_name(value: OdooValue) -> str | None:
 
 def record_id(record: OdooRecord) -> int:
     """
-    Obtiene el ID de un registro de Odoo.
+    Get the ID of an Odoo record.
 
-    :param OdooRecord record: Registro leído desde Odoo.
-    :return: ID del registro.
+    :param OdooRecord record: Record read from Odoo.
+    :return: Record ID.
     :rtype: int
-    :raises ApiException: Si el registro no tiene un ID válido.
+    :raises OdooApiError: If the record does not have a valid ID.
     """
     value = record.get('id')
     if _is_int(value):
         return value
-    raise ApiException('El registro de Odoo no tiene un ID válido.')
+    raise OdooApiError('El registro de Odoo no tiene un ID válido.')
 
 
 class ApiClient:
 
     """
-    Cliente para interactuar con una API de Odoo usando XML-RPC.
+    Client to interact with an Odoo API using XML-RPC.
 
-    :param str api_host: Host de la API. Si no se proporciona, se
-        intentará obtener de una variable de entorno.
-    :param str api_database: Base de datos de la API. Si no se
-        proporciona, se intentará obtener de una variable de entorno.
-    :param str api_user: Usuario de la API. Si no se proporciona,
-        se intentará obtener de una variable de entorno.
-    :param str api_password: Contraseña de la API. Si no se
-        proporciona, se intentará obtener de una variable de entorno.
+    :param str api_host: API host. If not provided, the client tries
+        to read it from an environment variable.
+    :param str api_database: API database. If not provided, the
+        client tries to read it from an environment variable.
+    :param str api_user: API user. If not provided, the client tries
+        to read it from an environment variable.
+    :param str api_password: API password. If not provided, the
+        client tries to read it from an environment variable.
     """
 
     api_uid: int | None = None
@@ -198,7 +192,7 @@ class ApiClient:
         api_user: str | None = None,
         api_password: str | None = None,
     ) -> None:
-        """Inicializa el cliente API con los detalles de conexión."""
+        """Initialize the API client with the connection details."""
         self.api_host = self.__validate_api_host(api_host)
         self.api_database = self.__validate_api_database(api_database)
         self.api_user = self.__validate_api_user(api_user)
@@ -211,68 +205,68 @@ class ApiClient:
 
     def __validate_api_host(self, api_host: str | None) -> str:
         """
-        Valida y retorna el host de la API.
+        Validate and return the API host.
 
-        :param str api_host: Host de la API a validar.
-        :return: Host validado.
+        :param str api_host: API host to validate.
+        :return: Validated host.
         :rtype: str
-        :raises ApiException: Si el host no es válido o está ausente.
+        :raises OdooApiError: If the host is invalid or missing.
         """
         api_host = api_host or getenv('ODOO_API_HOST')
         if not api_host:
-            raise ApiException('ODOO_API_HOST missing')
+            raise OdooApiError('ODOO_API_HOST missing')
         return api_host.strip()
 
     def __validate_api_database(self, api_database: str | None) -> str:
         """
-        Valida y retorna el nombre de la base de datos de la API.
+        Validate and return the API database name.
 
-        :param str api_database: Nombre de la base de datos a validar.
-        :return: Nombre de la base de datos validado.
+        :param str api_database: Database name to validate.
+        :return: Validated database name.
         :rtype: str
-        :raises ApiException: Si la base de datos no es válida o está ausente.
+        :raises OdooApiError: If the database is invalid or missing.
         """
         api_database = api_database or getenv('ODOO_API_DATABASE')
         if not api_database:
-            raise ApiException('ODOO_API_DATABASE missing')
+            raise OdooApiError('ODOO_API_DATABASE missing')
         return api_database.strip()
 
     def __validate_api_user(self, api_user: str | None) -> str:
         """
-        Valida y retorna el usuario de la API.
+        Validate and return the API user.
 
-        :param str api_user: Usuario de la API a validar.
-        :return: Usuario validado.
+        :param str api_user: API user to validate.
+        :return: Validated user.
         :rtype: str
-        :raises ApiException: Si el usuario no es válido o está ausente.
+        :raises OdooApiError: If the user is invalid or missing.
         """
         api_user = api_user or getenv('ODOO_API_USER')
         if not api_user:
-            raise ApiException('ODOO_API_USER missing')
+            raise OdooApiError('ODOO_API_USER missing')
         return api_user.strip()
 
     def __validate_api_password(self, api_password: str | None) -> str:
         """
-        Valida y retorna la contraseña de la API.
+        Validate and return the API password.
 
-        :param str api_password: Contraseña de la API a validar.
-        :return: Contraseña validada.
+        :param str api_password: API password to validate.
+        :return: Validated password.
         :rtype: str
-        :raises ApiException: Si la contraseña no es válida o está ausente.
+        :raises OdooApiError: If the password is invalid or missing.
         """
         api_password = api_password or getenv('ODOO_API_PASSWORD')
         if not api_password:
-            raise ApiException('ODOO_API_PASSWORD missing')
+            raise OdooApiError('ODOO_API_PASSWORD missing')
         return api_password.strip()
 
     def __get_api_uid(self) -> int:
         """
-        Obtiene el UID del usuario de la API.
+        Get the UID of the API user.
 
-        :return: UID del usuario.
+        :return: User UID.
         :rtype: int
-        :raises ApiException: Si hay un error al obtener el UID o si
-            Odoo rechaza las credenciales.
+        :raises OdooApiError: If getting the UID fails or if Odoo
+            rejects the credentials.
         """
         try:
             common = xmlrpc.client.ServerProxy(
@@ -282,17 +276,16 @@ class ApiClient:
                 self.api_database, self.api_user, self.api_password, {}
             )
         except xmlrpc.client.ProtocolError as e:
-            raise ApiException(
+            raise OdooApiError(
                 f'Error de protocolo al realizar la solicitud XML-RPC: {e!s}'
             ) from e
         except xmlrpc.client.Fault as e:
-            raise ApiException(
+            raise OdooApiError(
                 f'Error de protocolo al realizar la solicitud XML-RPC: {e!s}'
             ) from e
-        # Odoo entrega False cuando el usuario o la contraseña no son
-        # válidos.
+        # Odoo returns False when the user or the password is invalid.
         if not _is_int(api_uid):
-            raise ApiException(
+            raise OdooApiError(
                 'No fue posible autenticar en Odoo: revisar la base de '
                 'datos, el usuario y la contraseña de la API.'
             )
@@ -302,13 +295,13 @@ class ApiClient:
         self, model: str, method: str, *arguments: OdooParam
     ) -> OdooValue:
         """
-        Ejecuta un método de un modelo mediante XML-RPC.
+        Execute a model method through XML-RPC.
 
-        :param str model: Nombre del modelo.
-        :param str method: Método del modelo a ejecutar.
-        :param arguments: Argumentos de ``execute_kw`` después del
-            método (argumentos posicionales y con nombre del método).
-        :return: Respuesta de Odoo.
+        :param str model: Model name.
+        :param str method: Model method to execute.
+        :param arguments: ``execute_kw`` arguments after the method
+            (the method's positional and keyword arguments).
+        :return: Response from Odoo.
         :rtype: OdooValue
         """
         result: object = self._api_xmlrpc.execute_kw(
@@ -329,34 +322,32 @@ class ApiClient:
         action_data: OdooKwargs | OdooDomain | None = None,
     ) -> OdooValue:
         """
-        Ejecuta una acción en el modelo especificado de la API.
+        Execute an action on the given API model.
 
-        :param str model: Nombre del modelo en el que se ejecutará
-            la acción.
-        :param str action: Acción a ejecutar en el modelo.
-        :param list domains: Dominios para filtrar los datos
-            (opcional).
-        :param dict action_data: Datos adicionales para la acción
-            (opcional).
-        :return: Resultado de la acción ejecutada.
+        :param str model: Name of the model on which the action is
+            executed.
+        :param str action: Action to execute on the model.
+        :param list domains: Domains to filter the data (optional).
+        :param dict action_data: Additional data for the action
+            (optional).
+        :return: Result of the executed action.
         :rtype: OdooValue
-        :raises ApiException: Si los argumentos no son válidos, si
-            hay un error en la ejecución o si la respuesta de Odoo no
-            es válida.
+        :raises OdooApiError: If the arguments are invalid, if the
+            execution fails or if the response from Odoo is invalid.
         """
         if domains is None:
             domains = []
         if action_data is None:
             action_data = {}
-        # Tiempo de espera para evitar el error 429.
+        # Delay to avoid the 429 error.
         time.sleep(2)
         if action not in {'create', 'create_context'}:
             if len(domains) == 0:
-                raise ApiException(
+                raise OdooApiError(
                     "El argumento 'domains' no debe ser una lista vacía."
                 )
             if action == 'write' and not isinstance(action_data, Mapping):
-                raise ApiException(
+                raise OdooApiError(
                     "Para la acción 'write', 'action_data' debe ser un "
                     'diccionario.'
                 )
@@ -369,31 +360,31 @@ class ApiClient:
                 return self._execute_kw(model, action, [domains, action_data])
             return self._execute_kw(model, action, [domains], action_data)
         except xmlrpc.client.Fault as e:
-            raise ApiException(
+            raise OdooApiError(
                 f'Error al ejecutar la petición al modelo {model}. '
                 f'Código de error {e.faultCode}. Error '
                 f'{e.faultString}',
                 code=e.faultCode,
             ) from e
         except ValueError as e:
-            raise ApiException(
+            raise OdooApiError(
                 f'Error al ejecutar la petición al modelo {model}. '
                 f'Error: {e!s}'
             ) from e
         except xmlrpc.client.ProtocolError as e:
-            raise ApiException(
+            raise OdooApiError(
                 f'Error de protocolo al realizar la solicitud XML-RPC: {e!s}'
             ) from e
 
 
-class ApiException(Exception):
+class OdooApiError(Exception):
 
     """
-    Excepción personalizada para errores en el cliente de la API.
+    Custom exception for errors in the API client.
 
-    :param str message: Mensaje de error.
-    :param int code: Código de error (opcional).
-    :param dict params: Parámetros adicionales del error (opcional).
+    :param str message: Error message.
+    :param int code: Error code (optional).
+    :param dict params: Additional error parameters (optional).
     """
 
     def __init__(
@@ -403,9 +394,9 @@ class ApiException(Exception):
         params: Mapping[str, object] | None = None,
     ) -> None:
         """
-        Inicializa la excepción.
+        Initialize the exception.
 
-        Configura el mensaje, código y parámetros adicionales.
+        Set the message, code and additional parameters.
         """
         self.message = message
         self.code = code
@@ -414,20 +405,20 @@ class ApiException(Exception):
 
     def __str__(self) -> str:
         """
-        Devuelve una representación en cadena del error.
+        Return a string representation of the error.
 
-        Proporciona un contexto claro del problema ocurrido. Esta
-        representación incluye el prefijo "[Odoo]", seguido del
-        código de error si está presente, y el mensaje de error.
+        Gives clear context about the problem that occurred. This
+        representation includes the "[Odoo]" prefix, followed by the
+        error code if present, and the error message.
 
-        Si se especifica un código de error, el formato será:
+        If an error code is given, the format is:
         "[Odoo] Error {code}: {message}"
 
-        Si no se especifica un código de error, el formato será:
+        If no error code is given, the format is:
         "[Odoo] {message}"
 
-        :return: Una cadena que representa el error de una manera
-            clara y concisa.
+        :return: A string that represents the error clearly and
+            concisely.
         """
         if self.code is not None:
             return f'[Odoo] Error {self.code}: {self.message}'
@@ -435,16 +426,26 @@ class ApiException(Exception):
             return f'[Odoo] {self.message}'
 
 
-def _unexpected_response(model: str, action: str) -> ApiException:
-    """
-    Crea el error para una respuesta de Odoo con un tipo inesperado.
+ApiException = OdooApiError
+"""
+Former name of :class:`OdooApiError`.
 
-    :param str model: Modelo consultado.
-    :param str action: Acción ejecutada.
-    :return: Excepción a lanzar.
-    :rtype: ApiException
+Kept for compatibility with code that uses it. It is the same class, so
+``except ApiException`` also catches errors raised as
+:class:`OdooApiError`.
+"""
+
+
+def _unexpected_response(model: str, action: str) -> OdooApiError:
     """
-    return ApiException(
+    Create the error for an Odoo response with an unexpected type.
+
+    :param str model: Queried model.
+    :param str action: Executed action.
+    :return: Exception to raise.
+    :rtype: OdooApiError
+    """
+    return OdooApiError(
         f"Odoo entregó una respuesta inesperada para '{action}' en el "
         f'modelo {model}.'
     )
@@ -452,15 +453,14 @@ def _unexpected_response(model: str, action: str) -> ApiException:
 
 def _as_records(value: OdooValue, model: str, action: str) -> list[OdooRecord]:
     """
-    Valida que la respuesta de Odoo sea un listado de registros.
+    Validate that the Odoo response is a list of records.
 
-    :param OdooValue value: Respuesta de Odoo.
-    :param str model: Modelo consultado.
-    :param str action: Acción ejecutada.
-    :return: Registros entregados por Odoo.
+    :param OdooValue value: Response from Odoo.
+    :param str model: Queried model.
+    :param str action: Executed action.
+    :return: Records returned by Odoo.
     :rtype: list[OdooRecord]
-    :raises ApiException: Si la respuesta no es un listado de
-        registros.
+    :raises OdooApiError: If the response is not a list of records.
     """
     if not isinstance(value, list):
         raise _unexpected_response(model, action)
@@ -474,14 +474,14 @@ def _as_records(value: OdooValue, model: str, action: str) -> list[OdooRecord]:
 
 def _as_ids(value: OdooValue, model: str, action: str) -> list[int]:
     """
-    Valida que la respuesta de Odoo sea un listado de IDs.
+    Validate that the Odoo response is a list of IDs.
 
-    :param OdooValue value: Respuesta de Odoo.
-    :param str model: Modelo consultado.
-    :param str action: Acción ejecutada.
-    :return: IDs entregados por Odoo.
+    :param OdooValue value: Response from Odoo.
+    :param str model: Queried model.
+    :param str action: Executed action.
+    :return: IDs returned by Odoo.
     :rtype: list[int]
-    :raises ApiException: Si la respuesta no es un listado de IDs.
+    :raises OdooApiError: If the response is not a list of IDs.
     """
     if not isinstance(value, list):
         raise _unexpected_response(model, action)
@@ -495,14 +495,14 @@ def _as_ids(value: OdooValue, model: str, action: str) -> list[int]:
 
 def _as_int(value: OdooValue, model: str, action: str) -> int:
     """
-    Valida que la respuesta de Odoo sea un entero.
+    Validate that the Odoo response is an integer.
 
-    :param OdooValue value: Respuesta de Odoo.
-    :param str model: Modelo consultado.
-    :param str action: Acción ejecutada.
-    :return: Entero entregado por Odoo.
+    :param OdooValue value: Response from Odoo.
+    :param str model: Queried model.
+    :param str action: Executed action.
+    :return: Integer returned by Odoo.
     :rtype: int
-    :raises ApiException: Si la respuesta no es un entero.
+    :raises OdooApiError: If the response is not an integer.
     """
     if not _is_int(value):
         raise _unexpected_response(model, action)
@@ -511,14 +511,14 @@ def _as_int(value: OdooValue, model: str, action: str) -> int:
 
 def _as_bool(value: OdooValue, model: str, action: str) -> bool:
     """
-    Valida que la respuesta de Odoo sea un booleano.
+    Validate that the Odoo response is a boolean.
 
-    :param OdooValue value: Respuesta de Odoo.
-    :param str model: Modelo consultado.
-    :param str action: Acción ejecutada.
-    :return: Booleano entregado por Odoo.
+    :param OdooValue value: Response from Odoo.
+    :param str model: Queried model.
+    :param str action: Executed action.
+    :return: Boolean returned by Odoo.
     :rtype: bool
-    :raises ApiException: Si la respuesta no es un booleano.
+    :raises OdooApiError: If the response is not a boolean.
     """
     if not isinstance(value, bool):
         raise _unexpected_response(model, action)
@@ -528,12 +528,12 @@ def _as_bool(value: OdooValue, model: str, action: str) -> bool:
 class ApiBase:
 
     """
-    Clase base para las clases que consumen la API (wrappers).
+    Base class for the classes that consume the API (wrappers).
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model: str | None = None
@@ -546,9 +546,9 @@ class ApiBase:
         api_password: str | None = None,
     ) -> None:
         """
-        Inicializa la base de la API.
+        Initialize the API base.
 
-        Configura los detalles de conexión y autenticación.
+        Set up the connection and authentication details.
         """
         self.client = ApiClient(api_host, api_database, api_user, api_password)
 
@@ -556,18 +556,18 @@ class ApiBase:
         self, domains: OdooDomain, action_data: OdooKwargs | None = None
     ) -> list[int]:
         """
-        Realiza una búsqueda en el modelo especificado de la API.
+        Perform a search on the given API model.
 
-        :param list domains: Dominios para filtrar los datos.
-        :param dict action_data: Datos adicionales para la acción
-            (opcional).
-        :return: IDs de los registros encontrados.
+        :param list domains: Domains to filter the data.
+        :param dict action_data: Additional data for the action
+            (optional).
+        :return: IDs of the records found.
         :rtype: list[int]
         """
         if action_data is None:
             action_data = {}
         if not self.model:
-            raise ApiException('El modelo no está definido')
+            raise OdooApiError('El modelo no está definido')
         return _as_ids(
             self.client.client_execute_kw(
                 self.model, 'search', domains=domains, action_data=action_data
@@ -580,18 +580,18 @@ class ApiBase:
         self, domains: OdooDomain, action_data: OdooKwargs | None = None
     ) -> list[OdooRecord]:
         """
-        Realiza una búsqueda y devuelve los registros leídos.
+        Perform a search and return the records read.
 
-        :param list domains: Dominios para filtrar los datos.
-        :param dict action_data: Datos adicionales para la acción
-            (opcional).
-        :return: Registros leídos.
+        :param list domains: Domains to filter the data.
+        :param dict action_data: Additional data for the action
+            (optional).
+        :return: Records read.
         :rtype: list[OdooRecord]
         """
         if action_data is None:
             action_data = {}
         if not self.model:
-            raise ApiException('El modelo no está definido')
+            raise OdooApiError('El modelo no está definido')
         return _as_records(
             self.client.client_execute_kw(
                 self.model,
@@ -607,18 +607,18 @@ class ApiBase:
         self, domains: OdooDomain, action_data: OdooKwargs | None = None
     ) -> int:
         """
-        Cuenta registros que cumplen los dominios especificados.
+        Count the records that match the given domains.
 
-        :param list domains: Dominios para filtrar los datos.
-        :param dict action_data: Datos adicionales para la acción
-            (opcional).
-        :return: Número de registros encontrados.
+        :param list domains: Domains to filter the data.
+        :param dict action_data: Additional data for the action
+            (optional).
+        :return: Number of records found.
         :rtype: int
         """
         if action_data is None:
             action_data = {}
         if not self.model:
-            raise ApiException('El modelo no está definido')
+            raise OdooApiError('El modelo no está definido')
         return _as_int(
             self.client.client_execute_kw(
                 self.model,
@@ -634,18 +634,18 @@ class ApiBase:
         self, domains: OdooDomain, action_data: OdooKwargs | None = None
     ) -> list[OdooRecord]:
         """
-        Lee los registros especificados del modelo.
+        Read the given records of the model.
 
-        :param list domains: IDs de los registros a leer.
-        :param dict action_data: Datos adicionales para la acción
-            (opcional).
-        :return: Registros leídos.
+        :param list domains: IDs of the records to read.
+        :param dict action_data: Additional data for the action
+            (optional).
+        :return: Records read.
         :rtype: list[OdooRecord]
         """
         if action_data is None:
             action_data = {}
         if not self.model:
-            raise ApiException('El modelo no está definido')
+            raise OdooApiError('El modelo no está definido')
         return _as_records(
             self.client.client_execute_kw(
                 self.model, 'read', domains=domains, action_data=action_data
@@ -656,15 +656,15 @@ class ApiBase:
 
     def create(self, action_data: OdooDomain) -> int:
         """
-        Crea un nuevo registro en el modelo.
+        Create a new record in the model.
 
-        :param list action_data: Argumentos de ``create``: un listado
-            con el diccionario de datos del nuevo registro.
-        :return: ID del registro creado.
+        :param list action_data: ``create`` arguments: a list with the
+            data dictionary of the new record.
+        :return: ID of the created record.
         :rtype: int
         """
         if not self.model:
-            raise ApiException('El modelo no está definido')
+            raise OdooApiError('El modelo no está definido')
         return _as_int(
             self.client.client_execute_kw(
                 self.model, 'create', action_data=action_data
@@ -675,17 +675,16 @@ class ApiBase:
 
     def write(self, domains: OdooDomain, action_data: OdooKwargs) -> bool:
         """
-        Actualiza los registros especificados del modelo.
+        Update the given records of the model.
 
-        :param list domains: Dominios para identificar los registros
-            a actualizar.
-        :param dict action_data: Datos a actualizar en los registros.
-        :return: True si la actualización fue exitosa, False en caso
-            contrario.
+        :param list domains: Domains to identify the records to
+            update.
+        :param dict action_data: Data to update in the records.
+        :return: True if the update succeeded, False otherwise.
         :rtype: bool
         """
         if not self.model:
-            raise ApiException('El modelo no está definido')
+            raise OdooApiError('El modelo no está definido')
         return _as_bool(
             self.client.client_execute_kw(
                 self.model, 'write', domains=domains, action_data=action_data
@@ -698,20 +697,19 @@ class ApiBase:
         self, domains: OdooDomain, action_data: OdooKwargs | None = None
     ) -> bool:
         """
-        Elimina los registros especificados del modelo.
+        Delete the given records of the model.
 
-        :param list domains: Dominios para identificar los registros
-            a eliminar.
-        :param dict action_data: Datos adicionales para la acción
-            (opcional).
-        :return: True si la eliminación fue exitosa, False en caso
-            contrario.
+        :param list domains: Domains to identify the records to
+            delete.
+        :param dict action_data: Additional data for the action
+            (optional).
+        :return: True if the deletion succeeded, False otherwise.
         :rtype: bool
         """
         if action_data is None:
             action_data = {}
         if not self.model:
-            raise ApiException('El modelo no está definido')
+            raise OdooApiError('El modelo no está definido')
         return _as_bool(
             self.client.client_execute_kw(
                 self.model, 'unlink', domains=domains, action_data=action_data
@@ -727,19 +725,19 @@ class ApiBase:
         action_data: OdooKwargs | None = None,
     ) -> OdooValue:
         """
-        Ejecuta una acción personalizada en el modelo especificado.
+        Execute a custom action on the given model.
 
-        :param str action: Acción a ejecutar en el modelo.
-        :param list domains: Dominios para filtrar los datos.
-        :param dict action_data: Datos adicionales para la acción
-            (opcional).
-        :return: Resultado de la acción ejecutada.
+        :param str action: Action to execute on the model.
+        :param list domains: Domains to filter the data.
+        :param dict action_data: Additional data for the action
+            (optional).
+        :return: Result of the executed action.
         :rtype: OdooValue
         """
         if action_data is None:
             action_data = {}
         if not self.model:
-            raise ApiException('El modelo no está definido')
+            raise OdooApiError('El modelo no está definido')
         return self.client.client_execute_kw(
             self.model, action, domains=domains, action_data=action_data
         )

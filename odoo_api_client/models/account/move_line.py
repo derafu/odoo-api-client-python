@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de líneas de movimientos contables en Odoo."""
+"""Module for managing journal items in Odoo."""
 
 from ... import ApiBase
 
@@ -11,21 +6,17 @@ from ... import ApiBase
 class AccountMoveLine(ApiBase):
 
     """
-    Clase para interactuar con líneas de movimientos contables.
+    Client for journal items in Odoo.
 
-    Esta clase hereda de `ApiBase`, utilizando su funcionalidad para
-    conectar y operar con la API de Odoo. Está específicamente
-    enfocada en el modelo `account.move.line`, que representa las
-    líneas de los movimientos contables en Odoo.
+    This class inherits from `ApiBase`, using its functionality to
+    connect to and operate on the Odoo API. It focuses specifically on
+    the `account.move.line` model, which represents the lines of
+    journal entries in Odoo.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base class.
     """
 
     model = 'account.move.line'

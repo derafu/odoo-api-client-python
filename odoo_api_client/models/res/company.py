@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de compañías en Odoo."""
+"""Module for managing companies in Odoo."""
 
 from ... import ApiBase
 
@@ -11,18 +6,17 @@ from ... import ApiBase
 class ResCompany(ApiBase):
 
     """
-    Clase para interactuar con compañías en Odoo.
+    Client for companies in Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para operar con el modelo `res.company` en Odoo. Se
-    utiliza para gestionar información de las compañías, incluyendo
-    datos como nombre de la compañía, dirección, configuración
-    fiscal, etc.
+    This class extends `ApiBase`, providing functionality specific to
+    the `res.company` model in Odoo. It is used to manage company
+    information, including data such as the company name, address,
+    tax settings, etc.
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model = 'res.company'

@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de alias de correo en Odoo."""
+"""Module for managing email aliases in Odoo."""
 
 from ... import ApiBase
 
@@ -11,17 +6,16 @@ from ... import ApiBase
 class MailAlias(ApiBase):
 
     """
-    Clase para interactuar con alias de correo en Odoo.
+    Client for email aliases in Odoo.
 
-    Extiende `ApiBase`, proporcionando funcionalidades para trabajar
-    con el modelo `mail.alias`. Se utiliza para gestionar los alias
-    de correo electrónico, que son direcciones de email asociadas a
-    modelos específicos en Odoo.
+    Extends `ApiBase`, providing functionality to work with the
+    `mail.alias` model. It is used to manage email aliases, which are
+    email addresses linked to specific models in Odoo.
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model = 'mail.alias'

@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de pagos en Odoo."""
+"""Module for managing payments in Odoo."""
 
 from ... import ApiBase
 
@@ -11,21 +6,17 @@ from ... import ApiBase
 class AccountPayment(ApiBase):
 
     """
-    Clase para interactuar con pagos en Odoo.
+    Client for payments in Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para operar con el modelo `account.payment` en Odoo.
-    Se utiliza para gestionar los pagos, que incluyen transacciones
-    como recibos y pagos en el sistema de contabilidad de Odoo.
+    This class extends `ApiBase`, providing functionality specific to
+    the `account.payment` model in Odoo. It is used to manage payments,
+    which include transactions such as receipts and payments in the
+    Odoo accounting system.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base class.
     """
 
     model = 'account.payment'

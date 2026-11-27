@@ -1,38 +1,38 @@
 """
-Configuración para la documentación Sphinx del proyecto.
+Sphinx configuration for the odoo_api_client documentation.
 
-Configuration file for the Sphinx documentation builder.
+For the full list of built-in configuration values, see:
+https://www.sphinx-doc.org/en/master/usage/configuration.html
 """
-#
-# For the full list of built-in configuration values, see the documentation:
-# https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-# Agregar al PATH el código fuente del módulo odoo_api_client
 import os
 import sys
+from importlib.metadata import version as package_version
 
+# Add the source code of the odoo_api_client package to the PATH
 sys.path.insert(0, os.path.abspath('..'))
 
 # -- Project information -----------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'Cliente Odoo para Python'
-project_copyright = '2024, SASCO SpA'
-author = 'SASCO SpA'
-release = '2'
+project = 'odoo_api_client'
+author = 'Derafu'
+# Sphinx alias of `copyright`, which would shadow the Python builtin
+project_copyright = '2026, Derafu'
+release = package_version(project)
+version = release
 
 # -- General configuration ---------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
-extensions = ['sphinx.ext.autodoc']
+extensions = ['sphinx.ext.autodoc', 'sphinx.ext.intersphinx']
+
+# links to the Python documentation for standard library types
+intersphinx_mapping = {'python': ('https://docs.python.org/3.14', None)}
 
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 
-language = 'es'
+language = 'en'
 
 # -- Options for HTML output -------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = 'sphinx_rtd_theme'
-html_static_path = ['_static']

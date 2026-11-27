@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de socios comerciales en Odoo."""
+"""Module for managing partners in Odoo."""
 
 from ... import ApiBase
 
@@ -11,17 +6,16 @@ from ... import ApiBase
 class ResPartner(ApiBase):
 
     """
-    Clase para interactuar con socios comerciales en Odoo.
+    Client for partners in Odoo.
 
-    Extiende `ApiBase`, proporcionando funcionalidades para trabajar
-    con el modelo `res.partner`. Se utiliza para gestionar
-    información de los socios comerciales, incluyendo nombres,
-    contactos, direcciones y datos fiscales.
+    Extends `ApiBase`, providing functionality to work with the
+    `res.partner` model. It is used to manage partner information,
+    including names, contacts, addresses and tax data.
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model = 'res.partner'

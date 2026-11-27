@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Fixtures de las pruebas de integración."""
+"""Fixtures for the integration tests."""
 
 from pathlib import Path
 
@@ -18,10 +13,10 @@ ENV_FILE = Path(__file__).resolve().parent.parent / 'test.env'
 @pytest.fixture(scope='session', autouse=True)
 def odoo_environment() -> None:
     """
-    Carga las variables de ``tests/test.env`` antes de las pruebas.
+    Load the variables from ``tests/test.env`` before the tests.
 
-    Solo se usa al ejecutar las pruebas de integración, por lo que las
-    pruebas unitarias no dependen de ese archivo.
+    It is only used when running the integration tests, so the unit tests
+    do not depend on that file.
     """
     if not load_dotenv(ENV_FILE):
         pytest.fail(
@@ -34,12 +29,12 @@ def odoo_environment() -> None:
 @pytest.fixture(scope='session')
 def verbose() -> bool:
     """
-    Indica si se muestra información detallada (``TEST_VERBOSE``).
+    Tell whether detailed output is shown (``TEST_VERBOSE``).
 
-    Se lee después de cargar ``tests/test.env``, porque pytest ejecuta
-    primero las fixtures autouse del mismo alcance.
+    It is read after ``tests/test.env`` is loaded, because pytest runs the
+    autouse fixtures of the same scope first.
 
-    :return: Si se muestra información detallada.
+    :return: Whether detailed output is shown.
     :rtype: bool
     """
     return is_verbose()

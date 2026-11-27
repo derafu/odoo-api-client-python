@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestionar contactos de mailing en Odoo."""
+"""Module for managing mailing contacts in Odoo."""
 
 from ... import ApiBase
 
@@ -11,27 +6,23 @@ from ... import ApiBase
 class MailingContact(ApiBase):
 
     """
-    Clase para gestionar contactos de mailing.
+    Client for managing mailing contacts.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para interactuar con el modelo `mailing.contact` en
-    Odoo. Permite crear, leer, actualizar y eliminar contactos de
-    mailing, así como asociarlos con listas de correo y gestionar su
-    estado de suscripción.
+    This class extends `ApiBase`, providing functionality specific to
+    the `mailing.contact` model in Odoo. It allows creating, reading,
+    updating and deleting mailing contacts, as well as associating
+    them with mailing lists and managing their subscription status.
 
-    La clase facilita la administración de contactos de mailing en
-    campañas de marketing por correo, permitiendo que estos contactos
-    se incluyan en listas específicas y se gestionen de manera
-    centralizada a través de la API.
+    The class makes it easier to administer mailing contacts in email
+    marketing campaigns, allowing these contacts to be included in
+    specific lists and managed centrally through the API.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base
+        class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base
+        class.
     """
 
     model = 'mailing.contact'

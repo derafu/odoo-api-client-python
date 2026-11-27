@@ -8,11 +8,11 @@ name = "odoo_api_client"
 # Versions should comply with PEP440
 version = "4.0.0"
 
-description = "Cliente para realizar la integración con los servicios web de Odoo desde Python."
+description = "Client to integrate with the Odoo web services from Python."
 readme = "README.rst"
-license = "LicenseRef-Proprietary"
-license-files = ["LICENSE.md"]
-authors = [{name = "Dinn Odoo", email = "dev@dinnodoo.com"}]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Derafu" }]
 keywords = ["odoo", "xmlrpc", "api"]
 requires-python = ">=3.14"
 
@@ -20,9 +20,11 @@ requires-python = ">=3.14"
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
-  "Topic :: Software Development :: Build Tools",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Python Modules",
   "Typing :: Typed",
 ]
 
@@ -50,8 +52,8 @@ dev = [
 
 # Documentation (Sphinx): `pip install --group docs`
 docs = [
-  "Sphinx==7.1.2",
-  "sphinx-rtd-theme==2.0.0",
+  "Sphinx==9.2.0",
+  "sphinx-rtd-theme==3.1.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -59,8 +61,8 @@ include = ["odoo_api_client", "odoo_api_client.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-# py.typed: marca el paquete como tipado (PEP 561), para que los proyectos
-# que lo usan vean sus tipos
+# py.typed: marks the package as typed (PEP 561), so projects that use it
+# see its types
 odoo_api_client = ["py.typed"]
 
 [tool.ruff]
@@ -106,6 +108,8 @@ select = [
   "A",    # flake8-builtins: avoid shadowing built-in names
   "C90",  # mccabe: cyclomatic complexity
   "ARG",  # flake8-unused-arguments: unused arguments detection
+  "ANN401", # flake8-annotations: no `Any` in annotations (mypy and
+            # pyright strict already require the annotations)
   "DTZ",  # datetimez: best practices with datetime usage
   "TRY",  # tryceratops: exception handling best practices
   "SLF",  # flake8-self: discourage private attribute access
@@ -123,9 +127,7 @@ ignore = [
   "D211",    # Opposite of D203 (blank line before class docstring)
   "D212",    # Opposite of D213 (summary on the docstring's second line)
   # Project patterns, not errors:
-  "N818",    # Exceptions keep their current names (`ApiException`), not
-             # the 'Error' suffix
-  "TRY003",  # Messages are given when raising `ApiException`, instead of
+  "TRY003",  # Messages are given when raising `OdooApiError`, instead of
              # one exception class per message
 ]
 
@@ -138,9 +140,6 @@ max-complexity = 25
 max-args = 20 # Maximum number of arguments for a function
 max-branches = 25 # Maximum number of branches for a function
 max-statements = 60 # Maximum number of statements for a function
-
-[tool.ruff.format]
-quote-style = "single"
 
 [tool.mypy]
 
@@ -199,7 +198,7 @@ venv = "venv"
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config", "-m", "not integration"]
 markers = [
-  "integration: pruebas contra un Odoo real (tests/test.env); se ejecutan con `pytest -m integration`",
+  "integration: tests against a real Odoo (tests/test.env); run with `pytest -m integration`",
 ]
 xfail_strict = true
 

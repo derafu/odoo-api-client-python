@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de adjuntos en Odoo."""
+"""Module for managing attachments in Odoo."""
 
 from ... import ApiBase
 
@@ -11,22 +6,17 @@ from ... import ApiBase
 class IrAttachment(ApiBase):
 
     """
-    Clase para interactuar con adjuntos (IrAttachment) en Odoo.
+    Client for attachments (IrAttachment) in Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para operar con el modelo `ir.attachment` en Odoo. Se
-    utiliza para gestionar archivos adjuntos, que pueden incluir
-    documentos, imágenes y otros archivos asociados con registros en
-    Odoo.
+    This class extends `ApiBase`, providing functionality specific to
+    the `ir.attachment` model in Odoo. It is used to manage attached
+    files, which may include documents, images and other files linked
+    to records in Odoo.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base class.
     """
 
     model = 'ir.attachment'

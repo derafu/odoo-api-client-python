@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de MailingSubscriptionOptout."""
+"""Tests for MailingSubscriptionOptout."""
 
 from odoo_api_client import OdooValue
 from odoo_api_client.models.mailing.optout import MailingSubscriptionOptout
@@ -17,7 +12,7 @@ REASONS: list[OdooValue] = [
 
 
 def test_get_all_reasons_in_configured_order(odoo: FakeOdoo) -> None:
-    """Entrega todos los motivos con el orden configurado en Odoo."""
+    """All reasons are returned in the order configured in Odoo."""
     odoo.respond(MODEL, 'search_read', REASONS)
 
     reasons = MailingSubscriptionOptout(**CREDENTIALS).get_all_reasons()
@@ -29,7 +24,7 @@ def test_get_all_reasons_in_configured_order(odoo: FakeOdoo) -> None:
 
 
 def test_find_by_name_searches_partial_name(odoo: FakeOdoo) -> None:
-    """Busca por nombre parcial y sin distinguir mayúsculas."""
+    """The search matches a partial name, case-insensitively."""
     odoo.respond(MODEL, 'search_read', REASONS[1:])
 
     reasons = MailingSubscriptionOptout(**CREDENTIALS).find_by_name('otr')

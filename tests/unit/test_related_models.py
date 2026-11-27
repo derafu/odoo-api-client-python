@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de las propiedades que entregan modelos relacionados."""
+"""Tests for the properties that return related models."""
 
 from collections.abc import Callable
 
@@ -40,7 +35,7 @@ from tests.unit.fake_odoo import (
     FakeOdoo,
 )
 
-# Autenticaciones esperadas: la de la instancia y la del modelo relacionado.
+# Expected authentications: the instance's and the related model's.
 AUTHENTICATIONS = 2
 
 
@@ -48,11 +43,11 @@ def twice[T: ApiBase, R: ApiBase](
     owner: type[T], related: Callable[[T], R]
 ) -> tuple[R, R]:
     """
-    Lee dos veces una propiedad de una misma instancia.
+    Read a property twice from the same instance.
 
-    :param type owner: Clase que tiene la propiedad.
-    :param related: Función que lee la propiedad.
-    :return: Lo entregado en la primera y en la segunda lectura.
+    :param type owner: Class that has the property.
+    :param related: Function that reads the property.
+    :return: What the first and the second reads returned.
     :rtype: tuple
     """
     instance = owner(**CREDENTIALS)
@@ -61,7 +56,7 @@ def twice[T: ApiBase, R: ApiBase](
 
 type RelatedCase = tuple[Callable[[], tuple[ApiBase, ApiBase]], type[ApiBase]]
 
-# Propiedad, lectura doble y clase que debe entregar.
+# Property, double read and the class it must return.
 RELATED: dict[str, RelatedCase] = {
     'AccountMove.res_user': (
         lambda: twice(AccountMove, lambda move: move.res_user),
@@ -173,10 +168,10 @@ def test_related_model_is_created_once_with_same_connection(
     odoo: FakeOdoo, name: str
 ) -> None:
     """
-    El modelo relacionado usa la misma conexión y se crea una sola vez.
+    The related model uses the same connection and is created only once.
 
-    Crear la instancia autentica en Odoo, por lo que leer la propiedad
-    otra vez no debe volver a autenticar.
+    Creating the instance authenticates on Odoo, so reading the property
+    again must not authenticate again.
     """
     read_twice, expected_class = RELATED[name]
 

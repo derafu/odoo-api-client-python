@@ -37,10 +37,14 @@ tests-integration: $(VENV_READY)
 
 check: lint typecheck tests
 
+# Builds the HTML documentation in docs/_build/html from scratch (so no
+# cached or deleted page hides a problem); any warning (including unresolved
+# references) fails the build. The .rst files in docs/ are kept by hand:
+# a new package must be added to its parent package page.
 docs: $(VENV_READY)
 	$(VENV)/bin/python -m pip install --group docs
-	$(VENV)/bin/sphinx-apidoc -o docs odoo_api_client
-	$(VENV)/bin/sphinx-build -b html docs docs/_build/html
+	rm -rf docs/_build
+	$(VENV)/bin/sphinx-build -W --keep-going -n -b html docs docs/_build/html
 
 # Package (sdist and wheel) in dist/, built from a clean folder.
 build: $(VENV_READY)
@@ -53,5 +57,5 @@ upload: build
 	$(VENV)/bin/twine upload dist/*
 
 clean:
-	rm -rf dist build *.egg-info .ruff_cache .mypy_cache .pytest_cache .coverage
+	rm -rf dist build *.egg-info .ruff_cache .mypy_cache .pytest_cache .coverage docs/_build
 	find . -type d -name __pycache__ -not -path './$(VENV)/*' -exec rm -rf {} +

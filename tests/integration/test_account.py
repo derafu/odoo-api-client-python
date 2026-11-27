@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de integración del modelo de movimientos contables."""
+"""Integration tests for the account move model."""
 
 from os import getenv
 
@@ -18,16 +13,16 @@ pytestmark = pytest.mark.integration
 @pytest.fixture(scope='module')
 def client() -> AccountMove:
     """
-    Cliente de movimientos contables con las credenciales del entorno.
+    Create an account move client with the environment credentials.
 
-    :return: Cliente de AccountMove.
+    :return: AccountMove client.
     :rtype: AccountMove
     """
     return AccountMove()
 
 
 def test_count_account_move(client: AccountMove, *, verbose: bool) -> None:
-    """Cuenta los movimientos contables en el estado indicado."""
+    """The account moves in the given state are counted."""
     account_move_status = getenv(
         'TEST_ODOO_ACCOUNT_MOVE_STATUS', 'posted'
     ).strip()
@@ -40,7 +35,7 @@ def test_count_account_move(client: AccountMove, *, verbose: bool) -> None:
 
 
 def test_get_account_move(client: AccountMove, *, verbose: bool) -> None:
-    """Obtiene el movimiento contable indicado con su información."""
+    """The given account move is returned with its information."""
     account_move_id = required_env('TEST_ODOO_ACCOUNT_MOVE_ID')
 
     account_move = client.get_account_move(account_move_id)

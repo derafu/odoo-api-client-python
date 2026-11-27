@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Variables de entorno de las pruebas de integración."""
+"""Environment variables for the integration tests."""
 
 from os import getenv
 
@@ -12,13 +7,13 @@ import pytest
 
 def required_env(name: str) -> str:
     """
-    Obtiene una variable de entorno necesaria para una prueba.
+    Get an environment variable required by a test.
 
-    :param str name: Nombre de la variable.
-    :return: Valor de la variable, sin espacios al inicio ni al final.
+    :param str name: Name of the variable.
+    :return: Value of the variable, without leading or trailing spaces.
     :rtype: str
-    :raises pytest.skip.Exception: Si la variable no está definida, para
-        saltar la prueba.
+    :raises pytest.skip.Exception: If the variable is not defined, to
+        skip the test.
     """
     value = getenv(name, '').strip()
     if not value:
@@ -28,11 +23,11 @@ def required_env(name: str) -> str:
 
 def is_verbose() -> bool:
     """
-    Indica si las pruebas deben mostrar información detallada.
+    Tell whether the tests should show detailed output.
 
-    Se activa con ``TEST_VERBOSE=1`` (y ``pytest -s`` para verla).
+    It is enabled with ``TEST_VERBOSE=1`` (and ``pytest -s`` to see it).
 
-    :return: Si se muestra información detallada.
+    :return: Whether detailed output is shown.
     :rtype: bool
     """
     return bool(int(getenv('TEST_VERBOSE', '0')))

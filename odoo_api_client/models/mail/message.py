@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de mensajes en Odoo."""
+"""Module for managing messages in Odoo."""
 
 from ... import ApiBase
 
@@ -11,17 +6,16 @@ from ... import ApiBase
 class MailMessage(ApiBase):
 
     """
-    Clase para interactuar con mensajes de correo en Odoo.
+    Client for email messages in Odoo.
 
-    Extiende `ApiBase`, proporcionando funcionalidades para trabajar
-    con el modelo `mail.message`. Se utiliza para gestionar mensajes
-    de correo electrónico, incluyendo correos enviados y recibidos en
-    Odoo.
+    Extends `ApiBase`, providing functionality to work with the
+    `mail.message` model. It is used to manage email messages,
+    including emails sent and received in Odoo.
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model = 'mail.message'

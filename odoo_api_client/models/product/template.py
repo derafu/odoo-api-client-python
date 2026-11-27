@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de plantillas de productos en Odoo."""
+"""Module for managing product templates in Odoo."""
 
 from ... import ApiBase
 
@@ -11,24 +6,18 @@ from ... import ApiBase
 class ProductTemplate(ApiBase):
 
     """
-    Clase para interactuar con plantillas de productos en Odoo.
+    Client for product templates in Odoo.
 
-    Esta clase extiende `ApiBase`, proporcionando funcionalidades
-    específicas para operar con el modelo `product.template` en Odoo.
-    Se utiliza para gestionar las plantillas de productos, que son
-    los registros maestros para la creación de variantes de productos
-    en Odoo. Las plantillas de productos contienen información como
-    nombre del producto, descripción, precios, y otras
-    configuraciones relevantes.
+    This class extends `ApiBase`, providing functionality specific to
+    the `product.template` model in Odoo. It is used to manage product
+    templates, which are the master records for creating product
+    variants in Odoo. Product templates hold information such as the
+    product name, description, prices and other relevant settings.
 
-    :param str api_host: Host de la API. Se obtiene de la clase
-        base.
-    :param str api_database: Base de datos de la API. Se obtiene de
-        la clase base.
-    :param str api_user: Usuario de la API. Se obtiene de la clase
-        base.
-    :param str api_password: Contraseña de la API. Se obtiene de la
-        clase base.
+    :param str api_host: API host. Inherited from the base class.
+    :param str api_database: API database. Inherited from the base class.
+    :param str api_user: API user. Inherited from the base class.
+    :param str api_password: API password. Inherited from the base class.
     """
 
     model = 'product.template'

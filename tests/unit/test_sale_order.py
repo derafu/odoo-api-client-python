@@ -1,13 +1,8 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de SaleOrder.get_sale_order."""
+"""Tests for SaleOrder.get_sale_order."""
 
 import pytest
 
-from odoo_api_client import ApiException
+from odoo_api_client import OdooApiError
 from odoo_api_client.models.sale.order import SaleOrder
 from tests.unit.fake_odoo import CREDENTIALS, FakeOdoo
 
@@ -22,7 +17,7 @@ PARENT_ID = 8
 
 
 def test_get_sale_order_includes_related_records(odoo: FakeOdoo) -> None:
-    """Agrega líneas, productos, impuestos, empresa y pagos hechos."""
+    """Lines, products, taxes, company and completed payments are added."""
     odoo.respond(
         'sale.order',
         'read',
@@ -77,7 +72,7 @@ def test_get_sale_order_includes_related_records(odoo: FakeOdoo) -> None:
 
 
 def test_get_sale_order_uses_parent_partner(odoo: FakeOdoo) -> None:
-    """Si el cliente tiene empresa padre, se entrega la empresa padre."""
+    """If the customer has a parent company, the parent is returned."""
     odoo.respond(
         'sale.order',
         'read',
@@ -107,7 +102,7 @@ def test_get_sale_order_uses_parent_partner(odoo: FakeOdoo) -> None:
 def test_get_sale_order_keeps_partner_when_parent_not_found(
     odoo: FakeOdoo,
 ) -> None:
-    """Si la empresa padre no existe, se mantiene el cliente."""
+    """If the parent company does not exist, the customer is kept."""
     odoo.respond(
         'sale.order',
         'read',
@@ -152,7 +147,7 @@ def test_get_sale_order_keeps_partner_when_parent_not_found(
 
 
 def test_get_sale_order_without_partner(odoo: FakeOdoo) -> None:
-    """Sin cliente ni pagos, no se consultan esos modelos."""
+    """Without a customer or payments, those models are not queried."""
     odoo.respond(
         'sale.order',
         'read',
@@ -174,7 +169,7 @@ def test_get_sale_order_without_partner(odoo: FakeOdoo) -> None:
 
 
 def test_get_sale_order_partner_not_found(odoo: FakeOdoo) -> None:
-    """Si el cliente no existe, el pedido no lo incluye."""
+    """If the customer does not exist, the sales order omits it."""
     odoo.respond(
         'sale.order',
         'read',
@@ -189,17 +184,17 @@ def test_get_sale_order_partner_not_found(odoo: FakeOdoo) -> None:
 
 
 def test_get_sale_order_not_found_raises(odoo: FakeOdoo) -> None:
-    """Si el pedido no existe, es un error."""
+    """A sales order that does not exist is an error."""
     odoo.respond('sale.order', 'read', [])
 
-    with pytest.raises(ApiException, match=f'ID -> {SALE_ID}'):
+    with pytest.raises(OdooApiError, match=f'ID -> {SALE_ID}'):
         SaleOrder(**CREDENTIALS).get_sale_order(SALE_ID)
 
 
 def test_get_sale_order_sends_each_option_to_its_model(
     odoo: FakeOdoo,
 ) -> None:
-    """Cada action_data llega a la lectura del modelo que corresponde."""
+    """Each action_data reaches the read of the matching model."""
     odoo.respond(
         'sale.order',
         'read',
@@ -229,7 +224,7 @@ def test_get_sale_order_sends_each_option_to_its_model(
         action_data_company={'fields': ['company']},
     )
 
-    # Un impuesto que no existe no se agrega a la línea.
+    # A tax that does not exist is not added to the line.
     lines = sale['lines']
     assert isinstance(lines, list)
     assert lines[0] == {

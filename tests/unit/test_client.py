@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de ApiClient, ApiException y las funciones de campos."""
+"""Tests for ApiClient, OdooApiError and the field functions."""
 
 import xmlrpc.client
 
@@ -12,6 +7,7 @@ import pytest
 from odoo_api_client import (
     ApiClient,
     ApiException,
+    OdooApiError,
     OdooRecord,
     OdooValue,
     many2one_id,
@@ -36,7 +32,7 @@ PARTNER_ID = 5
 def test_init_authenticates_and_connects_to_object_endpoint(
     odoo: FakeOdoo,
 ) -> None:
-    """Al crearse, autentica en ``common`` y usa ``object`` después."""
+    """On creation, it authenticates on ``common``, then uses ``object``."""
     client = ApiClient(**CREDENTIALS)
 
     assert client.api_uid == UID
@@ -50,7 +46,7 @@ def test_init_authenticates_and_connects_to_object_endpoint(
 def test_init_reads_credentials_from_environment(
     odoo: FakeOdoo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Sin argumentos, usa las variables de entorno sin espacios."""
+    """Without arguments, the environment variables are used, stripped."""
     monkeypatch.setenv('ODOO_API_HOST', f' {HOST} ')
     monkeypatch.setenv('ODOO_API_DATABASE', f' {DATABASE} ')
     monkeypatch.setenv('ODOO_API_USER', f' {USER} ')
@@ -79,7 +75,7 @@ def test_init_reads_credentials_from_environment(
 def test_init_without_credential_raises(
     odoo: FakeOdoo, monkeypatch: pytest.MonkeyPatch, missing: str
 ) -> None:
-    """Si falta una credencial, lo indica sin intentar autenticar."""
+    """A missing credential is reported without trying to authenticate."""
     values = {
         'ODOO_API_HOST': HOST,
         'ODOO_API_DATABASE': DATABASE,
@@ -90,16 +86,16 @@ def test_init_without_credential_raises(
         if variable != missing:
             monkeypatch.setenv(variable, value)
 
-    with pytest.raises(ApiException, match=f'{missing} missing'):
+    with pytest.raises(OdooApiError, match=f'{missing} missing'):
         ApiClient()
     assert odoo.auth_calls == []
 
 
 def test_init_with_rejected_credentials_raises(odoo: FakeOdoo) -> None:
-    """Odoo entrega False con credenciales inválidas: es un error."""
+    """Odoo returns False for invalid credentials: it is an error."""
     odoo.uid = False
 
-    with pytest.raises(ApiException, match='No fue posible autenticar'):
+    with pytest.raises(OdooApiError, match='No fue posible autenticar'):
         ApiClient(**CREDENTIALS)
 
 
@@ -113,10 +109,10 @@ def test_init_with_rejected_credentials_raises(odoo: FakeOdoo) -> None:
 def test_init_with_xmlrpc_error_raises(
     odoo: FakeOdoo, error: Exception
 ) -> None:
-    """Los errores de XML-RPC al autenticar se informan como ApiException."""
+    """XML-RPC errors on authentication are reported as OdooApiError."""
     odoo.auth_error = error
 
-    with pytest.raises(ApiException, match='Error de protocolo') as info:
+    with pytest.raises(OdooApiError, match='Error de protocolo') as info:
         ApiClient(**CREDENTIALS)
     assert info.value.__cause__ is error
 
@@ -124,7 +120,7 @@ def test_init_with_xmlrpc_error_raises(
 def test_create_sends_action_data_as_arguments(
     odoo: FakeOdoo, sleeps: list[float]
 ) -> None:
-    """``create`` envía action_data como argumentos posicionales."""
+    """``create`` sends action_data as positional arguments."""
     odoo.respond(MODEL, 'create', PARTNER_ID)
     client = ApiClient(**CREDENTIALS)
 
@@ -144,7 +140,7 @@ def test_create_sends_action_data_as_arguments(
 def test_create_context_sends_domains_and_action_data_as_kwargs(
     odoo: FakeOdoo,
 ) -> None:
-    """``create_context`` crea con domains y action_data como contexto."""
+    """``create_context`` creates with domains and action_data as context."""
     odoo.respond(MODEL, 'create', PARTNER_ID)
     client = ApiClient(**CREDENTIALS)
 
@@ -162,7 +158,7 @@ def test_create_context_sends_domains_and_action_data_as_kwargs(
 
 
 def test_write_sends_domains_and_values_as_arguments(odoo: FakeOdoo) -> None:
-    """``write`` envía los IDs y los valores como argumentos."""
+    """``write`` sends the IDs and the values as arguments."""
     odoo.respond(MODEL, 'write', True)
     client = ApiClient(**CREDENTIALS)
 
@@ -179,11 +175,11 @@ def test_write_sends_domains_and_values_as_arguments(odoo: FakeOdoo) -> None:
 def test_other_actions_send_domains_and_action_data_as_kwargs(
     odoo: FakeOdoo,
 ) -> None:
-    """Otras acciones envían el dominio y action_data con nombre."""
+    """Other actions send the domain and action_data as keyword args."""
     odoo.respond(MODEL, 'search_read', [{'id': PARTNER_ID}])
     client = ApiClient(**CREDENTIALS)
 
-    # Las tuplas se envían como listas de XML-RPC.
+    # Tuples are sent as XML-RPC lists.
     result = client.client_execute_kw(
         MODEL,
         'search_read',
@@ -201,31 +197,31 @@ def test_other_actions_send_domains_and_action_data_as_kwargs(
 def test_empty_domains_raises_without_request(
     odoo: FakeOdoo, action: str
 ) -> None:
-    """Un dominio vacío no se envía: afectaría a todos los registros."""
+    """An empty domain is not sent: it would affect every record."""
     client = ApiClient(**CREDENTIALS)
 
-    with pytest.raises(ApiException, match="'domains' no debe ser"):
+    with pytest.raises(OdooApiError, match="'domains' no debe ser"):
         client.client_execute_kw(MODEL, action, domains=[])
     assert odoo.calls == []
 
 
 def test_write_without_dict_raises_without_request(odoo: FakeOdoo) -> None:
-    """``write`` exige un diccionario con los valores a escribir."""
+    """``write`` requires a dictionary with the values to write."""
     client = ApiClient(**CREDENTIALS)
 
-    with pytest.raises(ApiException, match="'write', 'action_data' debe"):
+    with pytest.raises(OdooApiError, match="'write', 'action_data' debe"):
         client.client_execute_kw(
             MODEL, 'write', domains=[PARTNER_ID], action_data=['Nuevo']
         )
     assert odoo.calls == []
 
 
-def test_fault_raises_api_exception_with_code(odoo: FakeOdoo) -> None:
-    """Un error de Odoo se informa con su código y mensaje."""
+def test_fault_raises_odoo_api_error_with_code(odoo: FakeOdoo) -> None:
+    """A fault from Odoo is reported with its code and message."""
     odoo.respond(MODEL, 'read', xmlrpc.client.Fault(FAULT_CODE, 'Sin acceso'))
     client = ApiClient(**CREDENTIALS)
 
-    with pytest.raises(ApiException) as info:
+    with pytest.raises(OdooApiError) as info:
         client.client_execute_kw(MODEL, 'read', domains=[PARTNER_ID])
 
     assert info.value.code == FAULT_CODE
@@ -243,14 +239,14 @@ def test_fault_raises_api_exception_with_code(odoo: FakeOdoo) -> None:
         ),
     ],
 )
-def test_request_errors_raise_api_exception(
+def test_request_errors_raise_odoo_api_error(
     odoo: FakeOdoo, error: Exception, message: str
 ) -> None:
-    """Los errores de la solicitud se informan como ApiException."""
+    """Request errors are reported as OdooApiError."""
     odoo.respond(MODEL, 'read', error)
     client = ApiClient(**CREDENTIALS)
 
-    with pytest.raises(ApiException, match=message) as info:
+    with pytest.raises(OdooApiError, match=message) as info:
         client.client_execute_kw(MODEL, 'read', domains=[PARTNER_ID])
     assert info.value.__cause__ is error
 
@@ -265,20 +261,32 @@ def test_request_errors_raise_api_exception(
 def test_response_not_from_odoo_raises(
     odoo: FakeOdoo, response: object, message: str
 ) -> None:
-    """Una respuesta que Odoo no entrega por XML-RPC es un error."""
+    """A response that Odoo does not return over XML-RPC is an error."""
     odoo.respond_raw(MODEL, 'read', response)
     client = ApiClient(**CREDENTIALS)
 
-    with pytest.raises(ApiException, match=message):
+    with pytest.raises(OdooApiError, match=message):
         client.client_execute_kw(MODEL, 'read', domains=[PARTNER_ID])
 
 
-def test_api_exception_str_without_code() -> None:
-    """Sin código, el error solo tiene el prefijo y el mensaje."""
-    error = ApiException('Mensaje', params={'campo': 'valor'})
+def test_odoo_api_error_str_without_code() -> None:
+    """Without a code, the error has only the prefix and the message."""
+    error = OdooApiError('Mensaje', params={'campo': 'valor'})
 
     assert str(error) == '[Odoo] Mensaje'
     assert error.params == {'campo': 'valor'}
+
+
+def test_api_exception_name_still_catches_errors(odoo: FakeOdoo) -> None:
+    """The former name ``ApiException`` still catches the errors."""
+    odoo.respond(MODEL, 'read', xmlrpc.client.Fault(FAULT_CODE, 'Sin acceso'))
+    client = ApiClient(**CREDENTIALS)
+
+    with pytest.raises(ApiException) as info:
+        client.client_execute_kw(MODEL, 'read', domains=[PARTNER_ID])
+
+    assert type(info.value) is OdooApiError
+    assert info.value.code == FAULT_CODE
 
 
 @pytest.mark.parametrize(
@@ -294,18 +302,18 @@ def test_api_exception_str_without_code() -> None:
 def test_many2one(
     value: OdooValue, expected_id: int | None, expected_name: str | None
 ) -> None:
-    """Un many2one se lee como [id, nombre], o vacío como False."""
+    """A many2one is read as [id, name], or as False when empty."""
     assert many2one_id(value) == expected_id
     assert many2one_name(value) == expected_name
 
 
 @pytest.mark.parametrize('record', [{}, {'id': False}, {'id': '5'}])
 def test_record_id_without_valid_id_raises(record: OdooRecord) -> None:
-    """Un registro sin ID entero es un error, no un ID inventado."""
-    with pytest.raises(ApiException, match='no tiene un ID válido'):
+    """A record without an integer ID is an error, not a made-up ID."""
+    with pytest.raises(OdooApiError, match='no tiene un ID válido'):
         record_id(record)
 
 
 def test_record_id() -> None:
-    """El ID del registro se entrega como entero."""
+    """The record ID is returned as an integer."""
     assert record_id({'id': PARTNER_ID, 'name': 'Cliente'}) == PARTNER_ID

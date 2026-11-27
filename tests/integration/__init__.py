@@ -1,12 +1,7 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
 """
-Pruebas de integración contra un Odoo real.
+Integration tests against a real Odoo.
 
-Usan las credenciales y los datos de ``tests/test.env`` y crean o
-modifican datos en ese Odoo. No se ejecutan con ``pytest``; se ejecutan
-con ``pytest -m integration``.
+They use the credentials and data from ``tests/test.env`` and create or
+modify data in that Odoo. They are not run by ``pytest``; run them with
+``pytest -m integration``.
 """

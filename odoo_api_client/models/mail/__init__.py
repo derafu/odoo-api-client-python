@@ -1,6 +1,1 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Modelos de correo (mail) en Odoo."""
+"""Email (mail) models in Odoo."""

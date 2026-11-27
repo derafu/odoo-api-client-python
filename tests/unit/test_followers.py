@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Pruebas de MailFollowers."""
+"""Tests for MailFollowers."""
 
 from odoo_api_client import OdooRecord
 from odoo_api_client.models.mail.followers import MailFollowers
@@ -20,7 +15,7 @@ USER_WITHOUT_PARTNER_ID = 402
 
 
 def test_remove_follower_from_record_unlinks_follower(odoo: FakeOdoo) -> None:
-    """Si el partner sigue el registro, se elimina el seguidor."""
+    """If the partner follows the record, the follower is removed."""
     odoo.respond('mail.followers', 'search', [FOLLOWER_ID])
     odoo.respond('mail.followers', 'unlink', True)
 
@@ -42,7 +37,7 @@ def test_remove_follower_from_record_unlinks_follower(odoo: FakeOdoo) -> None:
 
 
 def test_remove_follower_from_record_without_follower(odoo: FakeOdoo) -> None:
-    """Si el partner no sigue el registro, no se elimina nada."""
+    """If the partner does not follow the record, nothing is removed."""
     odoo.respond('mail.followers', 'search', [])
 
     removed = MailFollowers(**CREDENTIALS).remove_follower_from_record(
@@ -54,7 +49,7 @@ def test_remove_follower_from_record_without_follower(odoo: FakeOdoo) -> None:
 
 
 def test_add_follower_to_record(odoo: FakeOdoo) -> None:
-    """Crea el seguidor y entrega el registro creado."""
+    """The follower is created and the created record is returned."""
     odoo.respond('mail.followers', 'create', FOLLOWER_ID)
     odoo.respond('mail.followers', 'read', [{'id': FOLLOWER_ID}])
 
@@ -72,7 +67,7 @@ def test_add_follower_to_record(odoo: FakeOdoo) -> None:
 def test_remove_follower_by_user_id_skips_users_not_found(
     odoo: FakeOdoo,
 ) -> None:
-    """Los usuarios inexistentes o sin partner se omiten, sin error."""
+    """Missing users and users without a partner are skipped silently."""
     user: OdooRecord = {
         'id': USER_ID,
         'name': 'Usuario',
@@ -104,7 +99,7 @@ def test_remove_follower_by_user_id_skips_users_not_found(
 
 
 def test_remove_follower_by_user_id_without_follower(odoo: FakeOdoo) -> None:
-    """Un usuario que no sigue el registro no se informa como removido."""
+    """A user who does not follow the record is not reported as removed."""
     odoo.respond(
         'res.users', 'read', [{'id': USER_ID, 'partner_id': [PARTNER_ID]}]
     )
@@ -118,7 +113,7 @@ def test_remove_follower_by_user_id_without_follower(odoo: FakeOdoo) -> None:
 
 
 def test_remove_follower_by_partner_id(odoo: FakeOdoo) -> None:
-    """Entrega solo los partners que eran seguidores y existen."""
+    """Only the partners that exist and were followers are returned."""
     partner: OdooRecord = {'id': PARTNER_ID, 'name': 'Cliente'}
     odoo.respond(
         'res.partner',

@@ -1,14 +1,9 @@
-#
-# Odoo: Cliente de API en Python - Pruebas.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
 """
-Pruebas de integración de las suscripciones de mailing.
+Integration tests for the mailing subscriptions.
 
-Modifican la suscripción del contacto de prueba. Se definen en orden
-alfabético, el mismo en que se ejecutaban con unittest, para dejar la
-suscripción en el mismo estado final (dada de baja).
+They modify the subscription of the test contact. They are defined in
+alphabetical order, the same order they ran in with unittest, to leave
+the subscription in the same final state (opted out).
 """
 
 from collections.abc import Mapping, Sequence
@@ -25,9 +20,9 @@ pytestmark = pytest.mark.integration
 @pytest.fixture(scope='module')
 def client() -> MailingSubscription:
     """
-    Cliente de suscripciones de mailing con las credenciales del entorno.
+    Create a mailing subscription client with the environment credentials.
 
-    :return: Cliente de MailingSubscription.
+    :return: MailingSubscription client.
     :rtype: MailingSubscription
     """
     return MailingSubscription()
@@ -37,11 +32,11 @@ def print_items(
     title: str, label: str, items: Sequence[Mapping[str, object]]
 ) -> None:
     """
-    Muestra un listado de suscripciones o contactos, campo por campo.
+    Print a list of subscriptions or contacts, field by field.
 
-    :param str title: Título del listado.
-    :param str label: Nombre de cada elemento (ej. ``Suscripción``).
-    :param list items: Elementos a mostrar.
+    :param str title: Title of the list.
+    :param str label: Name of each item (e.g. ``Suscripción``).
+    :param list items: Items to print.
     """
     print(f'{title}: {len(items)}')
     for index, item in enumerate(items, 1):
@@ -51,13 +46,13 @@ def print_items(
 
 
 def test_add_to_mailing(client: MailingSubscription, *, verbose: bool) -> None:
-    """Suscribe el contacto de prueba a la lista (crea datos en Odoo)."""
+    """The test contact is subscribed to the list (creates Odoo data)."""
     contact_email = required_env('TEST_ODOO_MAILING_CONTACT_EMAIL')
     list_id = int(required_env('TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID'))
 
     client.add_to_mailing('[TEST] - Odoo', contact_email, list_id)
 
-    # La suscripción existe (si ya estaba dada de baja, sigue así).
+    # The subscription exists (if it was already opted out, it stays so).
     subscriptions = client.get_subscriptions_by_email(
         contact_email, include_opted_out=True
     )
@@ -72,7 +67,7 @@ def test_add_to_mailing(client: MailingSubscription, *, verbose: bool) -> None:
 def test_get_emails_from_list(
     client: MailingSubscription, *, verbose: bool
 ) -> None:
-    """Obtiene los contactos de la lista, activos y con las bajas."""
+    """The list contacts are returned, active only and with opt-outs."""
     list_id = int(required_env('TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID'))
 
     contacts = client.get_emails_from_list(list_id, include_opted_out=False)
@@ -97,7 +92,7 @@ def test_get_emails_from_list(
 def test_get_subscriptions_by_email(
     client: MailingSubscription, *, verbose: bool
 ) -> None:
-    """Obtiene las listas del contacto, activas y con las bajas."""
+    """The contact's lists are returned, active only and with opt-outs."""
     contact_email = required_env('TEST_ODOO_MAILING_CONTACT_EMAIL')
 
     subscriptions = client.get_subscriptions_by_email(
@@ -127,7 +122,7 @@ def test_get_subscriptions_by_email(
 def test_is_subscription_active(
     client: MailingSubscription, *, verbose: bool
 ) -> None:
-    """Consulta si la suscripción del contacto a la lista está activa."""
+    """The status of the contact's subscription to the list is reported."""
     contact_email = required_env('TEST_ODOO_MAILING_CONTACT_EMAIL')
     list_id = int(required_env('TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID'))
 
@@ -148,7 +143,7 @@ def test_is_subscription_active(
 def test_reactivate_subscription(
     client: MailingSubscription, *, verbose: bool
 ) -> None:
-    """Reactiva la suscripción del contacto (modifica datos en Odoo)."""
+    """The contact's subscription is reactivated (modifies Odoo data)."""
     contact_email = required_env('TEST_ODOO_MAILING_CONTACT_EMAIL')
     list_id = int(required_env('TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID'))
 
@@ -163,7 +158,7 @@ def test_reactivate_subscription(
 def test_remove_from_mailing(
     client: MailingSubscription, *, verbose: bool
 ) -> None:
-    """Da de baja al contacto, con el motivo indicado si lo hay."""
+    """The contact is opted out, with the given reason if any."""
     contact_email = required_env('TEST_ODOO_MAILING_CONTACT_EMAIL')
     list_id = int(required_env('TEST_ODOO_MAILING_SUBSCRIPTION_LIST_ID'))
     reason_id = getenv('TEST_ODOO_MAILING_UNSUBSCRIPTION_REASON_ID', '')

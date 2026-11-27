@@ -1,9 +1,4 @@
-#
-# Odoo: Cliente de API en Python.
-# Copyright (C) Dinn Odoo <https://www.dinnodoo.com>
-#
-
-"""Módulo para gestión de usuarios en Odoo."""
+"""Module for managing users in Odoo."""
 
 from ... import ApiBase
 
@@ -11,17 +6,16 @@ from ... import ApiBase
 class ResUser(ApiBase):
 
     """
-    Clase para interactuar con usuarios en Odoo.
+    Client for users in Odoo.
 
-    Extiende `ApiBase`, proporcionando funcionalidades para trabajar
-    con el modelo `res.users`. Se utiliza para gestionar información
-    de los usuarios del sistema, incluyendo credenciales, roles, y
-    configuraciones personales.
+    Extends `ApiBase`, providing functionality to work with the
+    `res.users` model. It is used to manage information about system
+    users, including credentials, roles and personal settings.
 
-    :param str api_host: Host de la API.
-    :param str api_database: Base de datos de la API.
-    :param str api_user: Usuario de la API.
-    :param str api_password: Contraseña de la API.
+    :param str api_host: API host.
+    :param str api_database: API database.
+    :param str api_user: API user.
+    :param str api_password: API password.
     """
 
     model = 'res.users'
