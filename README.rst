@@ -5,7 +5,7 @@ API client to integrate with the Odoo web services from Python.
 
 .. code:: shell
 
-    pip install git+ssh://git@github.com/sascocl/odoo-api-client-python.git#egg=odoo_api_client
+    pip install odoo-api-client
 
 Odoo authentication
 -------------------

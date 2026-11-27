@@ -33,7 +33,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/sascocl/odoo-api-client-python"
+Repository = "https://github.com/derafu/odoo-api-client-python"
+Issues = "https://github.com/derafu/odoo-api-client-python/issues"
 
 [dependency-groups]
 
