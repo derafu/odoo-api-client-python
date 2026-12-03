@@ -85,7 +85,6 @@ Checks (CI runs ``make check`` and ``make docs`` on Python 3.13, 3.14 and
     make lint       # ruff check
     make typecheck  # mypy and pyright in strict mode
     make tests      # unit tests with a minimum coverage of 95%
-    make build      # builds dist/ and checks it with twine
 
 The unit tests (``tests/unit``) use a fake Odoo, with no connection.
 
