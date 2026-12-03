@@ -7,6 +7,9 @@ API client to integrate with the Odoo web services from Python.
 
     pip install odoo-api-client
 
+Requires Python 3.13 or newer; tested on 3.13, 3.14 and 3.15. The package
+is imported as ``odoo_api_client`` and has no dependencies.
+
 Odoo authentication
 -------------------
 
@@ -58,25 +61,23 @@ Client errors are raised as ``OdooApiError``, which has the message
     except OdooApiError as e:
         print(e.code, e.message)
 
-``ApiException``, the previous name of the exception, is kept as an alias of
-``OdooApiError`` for backward compatibility.
-
 Development
 -----------
 
-Requires Python 3.14. The project configuration, its dependencies and the
-development tools are in ``pyproject.toml``. Create the ``venv`` virtual
-environment with:
+The project configuration, its dependencies and the development tools are
+in ``pyproject.toml``. Create the ``venv`` virtual environment with the
+newest Python, 3.15 (any supported version works):
 
 .. code:: shell
 
-    make PYTHON=python3.14 install-dev
+    make PYTHON=python3.15 install-dev
 
 If a ``venv`` with another Python version already exists, remove it first
 (``rm -rf venv``), because the Makefile does not recreate an existing
 environment.
 
-Checks (the same ones the CI runs):
+Checks (CI runs ``make check`` and ``make docs`` on Python 3.13, 3.14 and
+3.15):
 
 .. code:: shell
 
@@ -84,6 +85,7 @@ Checks (the same ones the CI runs):
     make lint       # ruff check
     make typecheck  # mypy and pyright in strict mode
     make tests      # unit tests with a minimum coverage of 95%
+    make build      # builds dist/ and checks it with twine
 
 The unit tests (``tests/unit``) use a fake Odoo, with no connection.
 

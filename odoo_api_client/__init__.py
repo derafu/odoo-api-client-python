@@ -10,7 +10,7 @@ import time
 import xmlrpc.client
 from collections.abc import Mapping, Sequence
 from os import getenv
-from typing import TypeIs
+from typing import TypeIs, override
 
 type OdooValue = (
     bool | int | float | str | list[OdooValue] | dict[str, OdooValue] | None
@@ -403,6 +403,7 @@ class OdooApiError(Exception):
         self.params = params
         super().__init__(message)
 
+    @override
     def __str__(self) -> str:
         """
         Return a string representation of the error.
@@ -422,18 +423,7 @@ class OdooApiError(Exception):
         """
         if self.code is not None:
             return f'[Odoo] Error {self.code}: {self.message}'
-        else:
-            return f'[Odoo] {self.message}'
-
-
-ApiException = OdooApiError
-"""
-Former name of :class:`OdooApiError`.
-
-Kept for compatibility with code that uses it. It is the same class, so
-``except ApiException`` also catches errors raised as
-:class:`OdooApiError`.
-"""
+        return f'[Odoo] {self.message}'
 
 
 def _unexpected_response(model: str, action: str) -> OdooApiError:

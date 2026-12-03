@@ -2,7 +2,7 @@
 
 from odoo_api_client import OdooRecord
 from odoo_api_client.models.mail.followers import MailFollowers
-from tests.unit.fake_odoo import CREDENTIALS, FakeOdoo
+from tests.unit.fake_odoo import CREDENTIALS, ODOO_SUCCESS, FakeOdoo
 
 RES_MODEL = 'helpdesk.ticket'
 RES_ID = 100
@@ -17,7 +17,7 @@ USER_WITHOUT_PARTNER_ID = 402
 def test_remove_follower_from_record_unlinks_follower(odoo: FakeOdoo) -> None:
     """If the partner follows the record, the follower is removed."""
     odoo.respond('mail.followers', 'search', [FOLLOWER_ID])
-    odoo.respond('mail.followers', 'unlink', True)
+    odoo.respond('mail.followers', 'unlink', ODOO_SUCCESS)
 
     removed = MailFollowers(**CREDENTIALS).remove_follower_from_record(
         RES_MODEL, RES_ID, PARTNER_ID
@@ -81,7 +81,7 @@ def test_remove_follower_by_user_id_skips_users_not_found(
         [{'id': USER_WITHOUT_PARTNER_ID, 'partner_id': False}],
     )
     odoo.respond('mail.followers', 'search', [FOLLOWER_ID])
-    odoo.respond('mail.followers', 'unlink', True)
+    odoo.respond('mail.followers', 'unlink', ODOO_SUCCESS)
 
     removed = MailFollowers(**CREDENTIALS).remove_follower_by_user_id(
         RES_MODEL, RES_ID, [USER_ID, MISSING_USER_ID, USER_WITHOUT_PARTNER_ID]
@@ -123,7 +123,7 @@ def test_remove_follower_by_partner_id(odoo: FakeOdoo) -> None:
         [],
     )
     odoo.respond('mail.followers', 'search', [FOLLOWER_ID], [])
-    odoo.respond('mail.followers', 'unlink', True)
+    odoo.respond('mail.followers', 'unlink', ODOO_SUCCESS)
 
     removed = MailFollowers(**CREDENTIALS).remove_follower_by_partner_id(
         RES_MODEL, RES_ID, [PARTNER_ID, OTHER_PARTNER_ID, 999]

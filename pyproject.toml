@@ -1,9 +1,9 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "odoo_api_client"
+name = "odoo-api-client"
 
 # Versions should comply with PEP440
 version = "4.0.0"
@@ -14,7 +14,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Derafu" }]
 keywords = ["odoo", "xmlrpc", "api"]
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 
 # See https://pypi.org/classifiers/
 classifiers = [
@@ -23,7 +23,9 @@ classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Software Development :: Libraries :: Python Modules",
   "Typing :: Typed",
 ]
@@ -38,23 +40,28 @@ Issues = "https://github.com/derafu/odoo-api-client-python/issues"
 
 [dependency-groups]
 
-# Development tools (lint, type checking and tests), not installed with the
-# package: `pip install --group dev`
-dev = [
-  "build==1.6.1",
-  "mypy==2.4.0",
-  "pyright==1.1.414",
-  "pytest==9.2.0",
-  "pytest-cov==7.1.0",
-  "python-dotenv==1.1.0",
-  "ruff==0.16.3",
-  "twine==7.0.0",
-]
-
 # Documentation (Sphinx): `pip install --group docs`
 docs = [
   "Sphinx==9.2.0",
   "sphinx-rtd-theme==3.1.0",
+  # docutils 0.22 is the newest that sphinx-rtd-theme accepts (<0.23)
+  "docutils==0.22.4",
+]
+
+# Development tools (lint, type checking, tests, packaging and
+# documentation), not installed with the package: `pip install --group dev`
+dev = [
+  { include-group = "docs" },
+  # lint, types and tests
+  "mypy==2.4.1",
+  "pyright==1.1.414",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "python-dotenv==1.2.4",
+  "ruff==0.17.6",
+  # build and check the distributions uploaded to PyPI
+  "build==1.6.1",
+  "twine==7.0.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -85,8 +92,8 @@ exclude = [
 # Maximum allowed characters per line
 line-length = 79
 
-# Target Python version (used for version-specific rules)
-target-version = "py314"
+# No target-version: Ruff takes the minimum version from requires-python, so
+# it never suggests syntax that the oldest supported Python cannot run
 
 # Respect `.gitignore` files (e.g., to skip __init__.py or ignored files)
 respect-gitignore = true
@@ -109,15 +116,29 @@ select = [
   "A",    # flake8-builtins: avoid shadowing built-in names
   "C90",  # mccabe: cyclomatic complexity
   "ARG",  # flake8-unused-arguments: unused arguments detection
-  "ANN401", # flake8-annotations: no `Any` in annotations (mypy and
-            # pyright strict already require the annotations)
+  "ANN",  # flake8-annotations: type annotations
   "DTZ",  # datetimez: best practices with datetime usage
   "TRY",  # tryceratops: exception handling best practices
   "SLF",  # flake8-self: discourage private attribute access
   "ERA",  # eradicate: detect commented-out/dead code
   "PL",   # pylint: extra validations
   "PT",   # flake8-pytest-style: pytest conventions
+  "SIM",  # flake8-simplify: simplifications
+  "RET",  # flake8-return: return statements
+  "C4",   # flake8-comprehensions: comprehensions
+  "PTH",  # flake8-use-pathlib: pathlib instead of os.path
+  "PIE",  # flake8-pie: miscellaneous
+  "RSE",  # flake8-raise: raise statements
+  "PERF", # perflint: performance
+  "FURB", # refurb: modern idioms
+  "PGH",  # pygrep-hooks (forbids blanket ignores)
   "RUF",  # Ruff-specific rules
+  "FBT",  # flake8-boolean-trap: boolean flags are keyword-only
+  "INP",  # flake8-no-pep420: no implicit namespace packages
+  "PYI",  # flake8-pyi: type stubs
+  # preview rules, enabled one by one (explicit-preview-rules)
+  "D421",   # property docstrings do not start with a verb
+  "RUF052", # local dummy variables (_name) are not used
 ]
 
 # Rules to ignore (useful for relaxing or customizing enforcement)
@@ -132,6 +153,10 @@ ignore = [
              # one exception class per message
 ]
 
+# preview rules only apply when listed by code in `select`
+preview = true
+explicit-preview-rules = true
+
 [tool.ruff.lint.mccabe]
 
 # Maximum cyclomatic complexity allowed before a warning is raised
@@ -144,11 +169,11 @@ max-statements = 60 # Maximum number of statements for a function
 
 [tool.mypy]
 
-# Target Python version
-python_version = "3.14"
+# No python_version: mypy checks against the running interpreter, so each CI
+# job (3.13, 3.14 and 3.15) checks its own version
 
 # Folders checked when running `mypy` without arguments
-files = ["odoo_api_client", "tests", "docs/conf.py"]
+files = ["odoo_api_client", "tests", "docs"]
 
 # Folders to exclude from type checking
 exclude = ["build/", "dist/", "venv/"]
@@ -158,8 +183,14 @@ exclude = ["build/", "dist/", "venv/"]
 strict = true
 
 # Checks outside strict mode: variables that may be unassigned, iterables
-# (always truthy) used as conditions and use of deprecated functions
-enable_error_code = ["possibly-undefined", "truthy-iterable", "deprecated"]
+# (always truthy) used as conditions, use of deprecated functions and
+# methods that override a parent method without @override
+enable_error_code = [
+  "possibly-undefined",
+  "truthy-iterable",
+  "deprecated",
+  "explicit-override",
+]
 
 # The type of a variable created empty (None, [], {}) is inferred only in
 # the scope where it is created, not from other functions
@@ -179,8 +210,8 @@ exclude = [
   ".venv",
 ]
 
-# Target Python version
-pythonVersion = "3.14"
+# No pythonVersion: `make typecheck` passes the venv interpreter
+# (--pythonpath), so pyright checks against its version
 
 # Type checking mode: strict (no unknown types, unnecessary checks are
 # errors)

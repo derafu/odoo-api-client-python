@@ -35,7 +35,7 @@ def test_create_helpdesk_ticket(
     contenido_archivo = 'Este es un ejemplo de texto para el archivo adjunto.'
 
     ticket = client.create_ticket(
-        '[TEST] - Nicolás',
+        '[TEST] - Juan',
         partner_email,
         TOPIC,
         '[TEST] - Error en el archivo',

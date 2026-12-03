@@ -1,6 +1,7 @@
 """Fake Odoo for the unit tests."""
 
 from dataclasses import dataclass
+from typing import Self
 
 from odoo_api_client import OdooValue
 
@@ -18,6 +19,9 @@ CREDENTIALS = {
 
 # UID returned by the fake Odoo on authentication.
 UID = 7
+
+# What Odoo returns when a write or unlink succeeds.
+ODOO_SUCCESS = True
 
 
 @dataclass
@@ -61,7 +65,7 @@ class FakeOdoo:
         self.calls: list[Call] = []
         self._responses: dict[tuple[str, str], list[object]] = {}
 
-    def server_proxy(self, uri: str) -> FakeOdoo:
+    def server_proxy(self, uri: str) -> Self:
         """
         Replace ``xmlrpc.client.ServerProxy``.
 

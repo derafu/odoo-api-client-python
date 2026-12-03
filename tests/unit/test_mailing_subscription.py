@@ -1,12 +1,13 @@
 """Tests for MailingSubscription."""
 
+import inspect
 from collections.abc import Callable
 
 import pytest
 
 from odoo_api_client import OdooApiError, OdooValue
 from odoo_api_client.models.mailing.subscription import MailingSubscription
-from tests.unit.fake_odoo import CREDENTIALS, FakeOdoo
+from tests.unit.fake_odoo import CREDENTIALS, ODOO_SUCCESS, FakeOdoo
 
 MODEL = 'mailing.subscription'
 CONTACT = 'mailing.contact'
@@ -18,6 +19,22 @@ CONTACT_ID = 20
 MISSING_CONTACT_ID = 21
 SUBSCRIPTION_ID = 30
 OTHER_SUBSCRIPTION_ID = 31
+
+
+@pytest.mark.parametrize(
+    ('method', 'flag'),
+    [
+        (MailingSubscription.remove_from_mailing, 'opt_out'),
+        (MailingSubscription.get_emails_from_list, 'include_opted_out'),
+        (MailingSubscription.get_subscriptions_by_email, 'include_opted_out'),
+    ],
+)
+def test_boolean_options_are_keyword_only(
+    method: Callable[..., object], flag: str
+) -> None:
+    """The boolean options can only be passed by name."""
+    parameter = inspect.signature(method).parameters[flag]
+    assert parameter.kind is inspect.Parameter.KEYWORD_ONLY
 REASON_ID = 40
 CREATED_AT = '2026-01-01 10:00:00'
 OPTED_OUT_AT = '2026-02-01 10:00:00'
@@ -111,7 +128,7 @@ def test_remove_from_mailing_marks_opt_out(
     odoo.respond(MODEL, 'search', [SUBSCRIPTION_ID])
     if reasons_found is not None:
         odoo.respond(OPTOUT, 'search_read', reasons_found)
-    odoo.respond(MODEL, 'write', True)
+    odoo.respond(MODEL, 'write', ODOO_SUCCESS)
 
     removed = MailingSubscription(**CREDENTIALS).remove_from_mailing(
         EMAIL, LIST_ID, opt_out_reason=reason
@@ -127,7 +144,7 @@ def test_remove_from_mailing_without_opt_out_unlinks(odoo: FakeOdoo) -> None:
     """With opt_out=False, the subscription is deleted."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID}])
     odoo.respond(MODEL, 'search', [SUBSCRIPTION_ID])
-    odoo.respond(MODEL, 'unlink', True)
+    odoo.respond(MODEL, 'unlink', ODOO_SUCCESS)
 
     removed = MailingSubscription(**CREDENTIALS).remove_from_mailing(
         EMAIL, LIST_ID, opt_out=False
@@ -143,7 +160,7 @@ def test_reactivate_subscription_clears_opt_out(odoo: FakeOdoo) -> None:
     """The subscription is reactivated; opt-out date and reason cleared."""
     odoo.respond(CONTACT, 'search_read', [{'id': CONTACT_ID, 'name': 'C'}])
     odoo.respond(MODEL, 'search', [SUBSCRIPTION_ID])
-    odoo.respond(MODEL, 'write', True)
+    odoo.respond(MODEL, 'write', ODOO_SUCCESS)
 
     reactivated = MailingSubscription(**CREDENTIALS).reactivate_subscription(
         EMAIL, LIST_ID

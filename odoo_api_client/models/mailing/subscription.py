@@ -176,6 +176,7 @@ class MailingSubscription(ApiBase):
         self,
         email: str,
         list_id: int,
+        *,
         opt_out: bool = True,
         opt_out_reason: int | str | None = None,
     ) -> bool:
@@ -193,7 +194,7 @@ class MailingSubscription(ApiBase):
             unsubscribed from.
         :param bool opt_out: If True, mark the subscription as opt_out
             (keeps the history). If False, delete the subscription
-            entirely. Defaults to True.
+            entirely. Defaults to True. Keyword-only.
         :param opt_out_reason: (Optional) Opt-out reason. It can be an
             int (reason ID) or a str (reason name to search for). If it
             is a string, the reason is searched by name and the first
@@ -338,7 +339,7 @@ class MailingSubscription(ApiBase):
         return not subscriptions[0].get('opt_out', False)
 
     def get_emails_from_list(
-        self, list_id: int, include_opted_out: bool = False
+        self, list_id: int, *, include_opted_out: bool = False
     ) -> list[MailingListContact]:
         """
         Get all email addresses from a mailing list.
@@ -352,7 +353,7 @@ class MailingSubscription(ApiBase):
         :param bool include_opted_out: If True, also include contacts
             whose subscriptions are marked as opt_out (unsubscribed).
             Defaults to False (only contacts with an active
-            subscription).
+            subscription). Keyword-only.
         :return: List of dictionaries with the contacts' information.
             Each dictionary contains: 'subscription_id', 'contact_id',
             'name', 'email', 'company_name', 'opt_out',
@@ -413,7 +414,7 @@ class MailingSubscription(ApiBase):
         return result
 
     def get_subscriptions_by_email(
-        self, email: str, include_opted_out: bool = False
+        self, email: str, *, include_opted_out: bool = False
     ) -> list[ContactSubscription]:
         """
         Get all mailing lists of a contact.
@@ -425,7 +426,7 @@ class MailingSubscription(ApiBase):
         :param str email: Email address of the contact to look up.
         :param bool include_opted_out: If True, also include
             subscriptions marked as opt_out (unsubscribed). Defaults to
-            False (only active subscriptions are shown).
+            False (only active subscriptions are shown). Keyword-only.
         :return: List of dictionaries with the subscriptions'
             information. Each dictionary contains:
             'subscription_id', 'list_id', 'list_name', 'opt_out',

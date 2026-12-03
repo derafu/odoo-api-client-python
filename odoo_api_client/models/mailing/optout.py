@@ -35,11 +35,10 @@ class MailingSubscriptionOptout(ApiBase):
         :rtype: list[OdooRecord]
         """
         # Search for IDs greater than 0 to get them all.
-        reasons = self.search_read(
+        return self.search_read(
             [['id', '>', 0]],
             action_data={'fields': ['id', 'name'], 'order': 'sequence, id'},
         )
-        return reasons
 
     def find_by_name(self, name: str) -> list[OdooRecord]:
         """
@@ -50,7 +49,6 @@ class MailingSubscriptionOptout(ApiBase):
         :return: List of reasons matching the given name.
         :rtype: list[OdooRecord]
         """
-        reasons = self.search_read(
+        return self.search_read(
             [['name', 'ilike', name]], action_data={'fields': ['id', 'name']}
         )
-        return reasons

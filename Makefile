@@ -1,6 +1,7 @@
 .PHONY: install-dev lint typecheck tests tests-integration check docs build upload clean
 
-# Python used to create the environment (3.14): `make PYTHON=python3.14`.
+# Python used to create the environment (the newest, 3.15):
+# `make PYTHON=python3.15`.
 PYTHON ?= python3
 
 # Named "venv" because [tool.pyright] looks for the environment there.
@@ -21,9 +22,11 @@ install-dev: $(VENV_READY)
 lint: $(VENV_READY)
 	$(VENV)/bin/ruff check .
 
+# Both check against the venv interpreter, so each Python version (3.13 to
+# 3.15 in CI) is checked with its own rules.
 typecheck: $(VENV_READY)
 	$(VENV)/bin/mypy
-	$(VENV)/bin/pyright
+	$(VENV)/bin/pyright --pythonpath $(VENV)/bin/python
 
 # Unit tests (without Odoo), with the minimum coverage of
 # [tool.coverage.report].
@@ -42,14 +45,15 @@ check: lint typecheck tests
 # references) fails the build. The .rst files in docs/ are kept by hand:
 # a new package must be added to its parent package page.
 docs: $(VENV_READY)
-	$(VENV)/bin/python -m pip install --group docs
 	rm -rf docs/_build
 	$(VENV)/bin/sphinx-build -W --keep-going -n -b html docs docs/_build/html
 
-# Package (sdist and wheel) in dist/, built from a clean folder.
+# Package (sdist and wheel) in dist/, built from a clean folder and checked
+# as PyPI would.
 build: $(VENV_READY)
 	rm -rf dist
 	$(VENV)/bin/python -m build
+	$(VENV)/bin/twine check --strict dist/*
 
 # Publishes dist/ in PyPI (public). Credentials from ~/.pypirc or
 # TWINE_USERNAME/TWINE_PASSWORD.

@@ -6,7 +6,6 @@ import pytest
 
 from odoo_api_client import (
     ApiClient,
-    ApiException,
     OdooApiError,
     OdooRecord,
     OdooValue,
@@ -18,6 +17,7 @@ from tests.unit.fake_odoo import (
     CREDENTIALS,
     DATABASE,
     HOST,
+    ODOO_SUCCESS,
     PASSWORD,
     UID,
     USER,
@@ -159,7 +159,7 @@ def test_create_context_sends_domains_and_action_data_as_kwargs(
 
 def test_write_sends_domains_and_values_as_arguments(odoo: FakeOdoo) -> None:
     """``write`` sends the IDs and the values as arguments."""
-    odoo.respond(MODEL, 'write', True)
+    odoo.respond(MODEL, 'write', ODOO_SUCCESS)
     client = ApiClient(**CREDENTIALS)
 
     result = client.client_execute_kw(
@@ -275,18 +275,6 @@ def test_odoo_api_error_str_without_code() -> None:
 
     assert str(error) == '[Odoo] Mensaje'
     assert error.params == {'campo': 'valor'}
-
-
-def test_api_exception_name_still_catches_errors(odoo: FakeOdoo) -> None:
-    """The former name ``ApiException`` still catches the errors."""
-    odoo.respond(MODEL, 'read', xmlrpc.client.Fault(FAULT_CODE, 'Sin acceso'))
-    client = ApiClient(**CREDENTIALS)
-
-    with pytest.raises(ApiException) as info:
-        client.client_execute_kw(MODEL, 'read', domains=[PARTNER_ID])
-
-    assert type(info.value) is OdooApiError
-    assert info.value.code == FAULT_CODE
 
 
 @pytest.mark.parametrize(
