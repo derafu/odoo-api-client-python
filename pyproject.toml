@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "odoo-api-client"
 
 # Versions should comply with PEP440
-version = "4.0.0"
+version = "4.0.1"
 
 description = "Client to integrate with the Odoo web services from Python."
 readme = "README.rst"
